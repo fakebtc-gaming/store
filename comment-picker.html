@@ -85,34 +85,89 @@ input:focus { border-color: var(--accent); }
 .counts output { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Stage */
-.stage { position: relative; height: 340px; overflow: hidden; padding: 0; background: #0a1020; color: #e8f6ff; border-color: var(--accent-dim); }
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
-.stage .tag { position: absolute; top: 14px; left: 18px; z-index: 4; font: 600 15px var(--font-display); color: #8fe9f7; }
+.stage { position: relative; height: 440px; overflow: hidden; padding: 0; color: #e8f6ff; border-color: var(--accent-dim);
+  background: radial-gradient(90% 75% at 50% 42%, #14305c 0, #0b1730 48%, #070b18 100%); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#view { position: absolute; inset: 0 0 60px; }
+#fx { z-index: 3; }
+.stage .tag { position: absolute; top: 16px; left: 18px; z-index: 4; font: 600 15px var(--font-display); color: #8fe9f7; }
 .stage .skip { position: absolute; top: 6px; right: 8px; z-index: 5; color: #8fe9f7; border-color: transparent; }
-.idle { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; font: 600 20px/1.3 var(--font-display); color: #9fb6cc; }
-.reel { position: absolute; inset: 50px 0 0; height: 270px; overflow: hidden;
-  -webkit-mask: linear-gradient(transparent, #000 35%, #000 65%, transparent); mask: linear-gradient(transparent, #000 35%, #000 65%, transparent); }
-.reel .row { height: 90px; display: flex; align-items: center; gap: 14px; padding: 0 28px; }
-.reel .row p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: #a9bfd2; }
-.reel .row b { display: block; font: 600 18px var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.aim { position: absolute; left: 12px; right: 12px; top: 140px; height: 90px; border: 2px solid #00e5ff; border-radius: 12px; box-shadow: 0 0 24px rgba(0,229,255,.35), inset 0 0 24px rgba(0,229,255,.12); }
+.ctrl { position: absolute; inset: auto 0 0; height: 60px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; background: rgba(7,11,24,.72); border-top: 1px solid rgba(143,233,247,.18); }
+.ctrl .opt { border-color: rgba(143,233,247,.3); }
+.ctrl .opt:hover { background: rgba(143,233,247,.1); }
+.ctrl .opt input { background: #64708c; }
+.ctrl .opt input:checked { background: #008fa3; }
+#next { flex: none; height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #00e5ff; color: #071018; font: 700 16px var(--font-display); }
+#next:disabled { background: #22304c; color: #a9bfd2; opacity: 1; }
+#next.ready { animation: beckon 1.6s ease-in-out infinite; }
+
 .ava { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; color: #fff; font: 700 20px var(--font-display); position: relative; }
 .ava img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.reveal { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 40px 24px 18px; text-align: center; }
-.reveal .ava { width: 88px; height: 88px; font-size: 34px; box-shadow: 0 0 0 3px #00e5ff, 0 0 36px rgba(0,229,255,.6); animation: slam .5s cubic-bezier(.2,1.6,.4,1) both; }
-.reveal h3 { font: 700 clamp(24px, 6vw, 34px)/1.1 var(--font-display); color: #fff; max-width: 100%; overflow-wrap: anywhere; animation: rise .4s .2s both; }
+
+/* Waiting: entrants circle the count */
+.idle { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 24px; font: 600 18px/1.3 var(--font-display); color: #b4c9dd; }
+.idle strong { font-size: 60px; line-height: 1; color: #fff; text-shadow: 0 0 28px rgba(0,229,255,.7); }
+.orbit { position: absolute; left: 50%; top: 50%; width: 270px; height: 270px; margin: -135px; border: 1px solid rgba(143,233,247,.25); border-radius: 50%; animation: turn 40s linear infinite; }
+.orbit > span { position: absolute; inset: 0; }
+.orbit .ava { position: absolute; left: 50%; top: -22px; width: 44px; height: 44px; margin-left: -22px; font-size: 17px; animation: turn 40s linear infinite reverse; box-shadow: 0 0 0 2px #0b1730, 0 0 0 3px rgba(143,233,247,.5); }
+
+/* Drum of names */
+.reel { position: absolute; inset: 0; perspective: 800px; transform-style: preserve-3d; }
+.reel .row { position: absolute; left: 24px; right: 24px; top: 50%; height: 84px; margin-top: -42px; display: flex; align-items: center; gap: 14px; padding: 0 14px; backface-visibility: hidden; will-change: transform; }
+.reel .row div { flex: 1; }
+.reel .row p, .reel .row b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reel .row p { font-size: 14px; color: #b4c9dd; }
+.reel .row b { display: block; font: 600 19px var(--font-display); }
+.aim { position: absolute; left: 14px; right: 14px; top: 50%; height: 88px; margin-top: -44px; border-radius: 14px; border: 2px solid #00e5ff; background: linear-gradient(90deg, rgba(0,229,255,.16), rgba(0,229,255,.03) 50%, rgba(0,229,255,.16)); box-shadow: 0 0 26px rgba(0,229,255,.4), inset 0 0 26px rgba(0,229,255,.14); }
+.aim.hit { animation: lockin .6s ease-out both; }
+
+/* Reveal */
+.rays { position: absolute; left: 50%; top: 32%; width: 760px; height: 760px; margin: -380px; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(0,229,255,.2) 0 7deg, transparent 7deg 20deg);
+  -webkit-mask: radial-gradient(#000 8%, transparent 62%); mask: radial-gradient(#000 8%, transparent 62%);
+  animation: turn 30s linear infinite, fadein .8s .1s both; }
+.reveal { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 40px 24px 14px; text-align: center; }
+.medal { position: relative; width: 112px; height: 112px; flex: none; display: grid; place-items: center; animation: slam .6s cubic-bezier(.2,1.5,.35,1) both; }
+.medal::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#00e5ff, #fff, #4d7dff, #ff4fa3, #00e5ff); animation: turn 3s linear infinite; }
+.medal::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; box-shadow: 0 0 44px 6px rgba(0,229,255,.55); animation: glow 2s ease-in-out infinite alternate; }
+.medal .ava { width: 100px; height: 100px; font-size: 40px; z-index: 1; border: 3px solid #0b1730; }
+.reveal h3 { max-width: 100%; overflow-wrap: anywhere; font: 700 clamp(26px, 6.4vw, 40px)/1.1 var(--font-display); color: #fff;
+  background: linear-gradient(100deg, #fff 42%, #00e5ff 50%, #fff 58%) 100% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: pop .5s .25s cubic-bezier(.2,1.5,.4,1) both, sheen 2.6s .8s ease-in-out infinite; }
 .reveal p { max-width: 54ch; max-height: 72px; overflow: hidden; overflow-wrap: anywhere; }
-.reveal p span { display: inline-block; white-space: pre-wrap; animation: rise .35s both; max-width: 100%; }
-.id { display: inline-flex; gap: 3px; margin-top: 4px; }
-.id span { width: 24px; padding: 3px 0; border-radius: 5px; background: #00e5ff; color: #0a1020; font: 700 18px/1.3 var(--font-display); animation: flip .4s both; }
-.shock { position: absolute; left: 50%; top: 40%; width: 80px; height: 80px; margin: -40px; border: 3px solid #00e5ff; border-radius: 50%; animation: shock .8s ease-out both; }
-.flash { position: absolute; inset: 0; background: #d8fbff; animation: flash .5s ease-out both; pointer-events: none; }
-.shake { animation: shake .4s; }
-@keyframes slam { from { opacity: 0; transform: scale(3); } }
+.reveal p span { display: inline-block; max-width: 100%; animation: rise .4s both; }
+.id { display: inline-flex; gap: 4px; margin-top: 2px; perspective: 400px; }
+.id span { width: 26px; padding: 4px 0; border-radius: 6px; background: rgba(0,229,255,.14); box-shadow: inset 0 0 0 1px rgba(0,229,255,.45); color: #8fe9f7; font: 700 19px/1.3 var(--font-display); }
+.id span.on { background: #00e5ff; color: #071018; animation: flip .35s both; }
+.shock { position: absolute; left: 50%; top: 34%; width: 90px; height: 90px; margin: -45px; border: 3px solid #00e5ff; border-radius: 50%; animation: shock 1s ease-out both; }
+.shock + .shock { border-color: #fff; animation-delay: .14s; }
+.shock + .shock + .shock { border-color: #4d7dff; animation-delay: .28s; }
+.flash { position: absolute; inset: 0; background: #d8fbff; animation: flash .55s ease-out both; pointer-events: none; }
+.shake { animation: shake .45s; }
+
+/* Everyone together at the end */
+.finale { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 40px 14px 10px; text-align: center; }
+.finale h3 { font: 700 clamp(26px, 6vw, 38px)/1.1 var(--font-display); color: #fff; animation: pop .5s both; }
+.finale ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 10px; }
+.finale li { width: 92px; font-size: 13px; animation: pop .5s cubic-bezier(.2,1.5,.4,1) both; }
+.finale li .ava { width: 60px; height: 60px; margin: 0 auto 6px; font-size: 24px; box-shadow: 0 0 0 2px #00e5ff, 0 0 20px rgba(0,229,255,.55); }
+.finale li b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.finale.many { gap: 14px; } .finale.many li { width: 74px; } .finale.many li .ava { width: 44px; height: 44px; font-size: 17px; }
+
+#view.still *, #view.still *::before, #view.still *::after { animation: none; }
+#view.still .flash, #view.still .shock { display: none; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes fadein { from { opacity: 0; } }
+@keyframes glow { from { opacity: .45; } }
+@keyframes beckon { 50% { box-shadow: 0 0 0 7px rgba(0,229,255,.22); } }
+@keyframes lockin { 0% { transform: scale(1.07); background-color: rgba(216,251,255,.75); } 40% { transform: scale(.985); } }
+@keyframes slam { from { opacity: 0; transform: scale(3.2) rotate(-14deg); } }
+@keyframes pop { from { opacity: 0; transform: scale(.6) translateY(12px); } }
+@keyframes sheen { 0%, 30% { background-position: 100% 0; } 100% { background-position: 0 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-@keyframes flip { from { opacity: 0; transform: rotateX(90deg) translateY(-10px); } }
-@keyframes shock { to { transform: scale(10); opacity: 0; } }
-@keyframes flash { from { opacity: .85; } to { opacity: 0; } }
+@keyframes flip { from { transform: rotateX(90deg) scale(1.2); } }
+@keyframes shock { from { opacity: 1; } to { transform: scale(10); opacity: 0; } }
+@keyframes flash { from { opacity: .9; } to { opacity: 0; } }
 @keyframes shake { 20% { transform: translate(-6px,3px); } 40% { transform: translate(6px,-3px); } 60% { transform: translate(-4px,-2px); } 80% { transform: translate(3px,2px); } }
 
 .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -136,7 +191,8 @@ input:focus { border-color: var(--accent); }
   .video img { width: 96px; }
   .win li { grid-template-columns: 52px 1fr; }
   .win .n { grid-column: 1/-1; line-height: 1; }
-  .id span { width: 21px; }
+  .id { gap: 3px; } .id span { width: 24px; }
+  .reel .row { left: 14px; right: 14px; } .aim { left: 8px; right: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -183,10 +239,15 @@ input:focus { border-color: var(--accent); }
   </section>
 
   <section class="panel stage" id="stage" aria-label="Winner draw">
+    <canvas id="sky"></canvas>
     <div id="view"><div class="idle">Load a video and your winners appear here</div></div>
     <canvas id="fx"></canvas>
     <span class="tag" id="tag"></span>
     <button type="button" class="link-btn skip" id="skip" hidden>Skip animation</button>
+    <div class="ctrl">
+      <label class="opt" title="On: winners are picked one after another. Off: you press Next for each winner."><input type="checkbox" id="auto" role="switch" checked>Auto</label>
+      <button type="button" id="next" hidden disabled>Next winner</button>
+    </div>
   </section>
 
   <section class="panel" id="results" hidden>
@@ -354,11 +415,20 @@ function lock(on) {
   document.querySelectorAll('.redraw').forEach(b => b.disabled = on);
 }
 function clear() {
-  data = null; winners = []; dropped = [];
+  data = null; winners = []; dropped = []; showAll = false; nextBtn();
   $('list').replaceChildren(); $('results').hidden = true; $('tag').textContent = '';
   idle('Load a video and your winners appear here'); refresh();
 }
-function idle(t) { $('view').replaceChildren(el('div', 'idle', t)); }
+function idle(t, list) {
+  const d = el('div', 'idle', list ? null : t);
+  if (list) {
+    const o = el('div', 'orbit'), some = list.slice(0, 8);
+    some.forEach((c, i) => { const s = el('span'); s.style.transform = 'rotate(' + 360 / some.length * i + 'deg)';
+      const w = el('span'); w.style.cssText = 'position:absolute;left:50%;top:0;transform:rotate(' + -360 / some.length * i + 'deg)'; w.append(avatar(c)); s.append(w); o.append(s); });
+    d.append(o, el('strong', '', num(list.length)), t);
+  }
+  $('view').classList.remove('still'); $('view').replaceChildren(d);
+}
 const want = () => Math.min(100, Math.max(1, Math.floor(+$('count').value) || 1));
 
 function refresh() {
@@ -382,7 +452,7 @@ function refresh() {
     if (!list.length) say('No comments match these rules. Turn one off to widen the draw.', true);
     else if (list.length < n) say('Only ' + list.length + ' in the draw, so everyone in it wins.');
     else say('');
-    if (!winners.length) idle(list.length ? num(list.length) + (list.length === 1 ? ' entry' : ' entries') + ' ready' : 'No entries match');
+    if (!winners.length) list.length ? idle(list.length === 1 ? 'entry ready' : 'entries ready', list) : idle('No entries match');
   }
 }
 
@@ -401,74 +471,161 @@ function avatar(c) {
   return a;
 }
 
+// The drum turns like a slot machine and slows to a crawl on the winner.
 async function spin(c, pool) {
   if (calm.matches || skipping) return;
-  const reel = el('div', 'reel'), strip = el('div'), last = 34;
-  for (let i = 0; i <= last + 1; i++) {
+  const reel = el('div', 'reel'), aim = el('div', 'aim'), last = 40, rows = [];
+  for (let i = 0; i <= last + 3; i++) {
     const p = i === last ? c : pool[rand(pool.length)], row = el('div', 'row'), t = el('div');
     t.append(el('b', '', p.name), el('p', '', p.text));
-    row.append(avatar(p), t); strip.append(row);
+    row.append(avatar(p), t); row.style.visibility = 'hidden'; reel.append(row); rows.push(row);
   }
-  reel.append(strip); $('view').replaceChildren(reel, el('div', 'aim'));
-  const ms = 3400;
-  strip.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + -(last - 1) * 90 + 'px)' }],
-    { duration: ms, easing: 'cubic-bezier(.1,.75,.12,1)', fill: 'forwards' });
-  await wait(ms + 350);
+  $('view').classList.remove('still'); $('view').replaceChildren(reel, aim);
+  const ms = 4200, t0 = performance.now(); let at = -1;
+  const place = pos => rows.forEach((row, i) => {
+    const a = (i - pos) * 27;
+    if (Math.abs(a) > 80) { row.style.visibility = 'hidden'; return; }
+    const q = a * Math.PI / 180;
+    row.style.visibility = 'visible'; row.style.opacity = Math.cos(q) ** 1.6;
+    row.style.transform = 'translate3d(0,' + Math.sin(q) * 185 + 'px,' + (Math.cos(q) - 1) * 185 + 'px) rotateX(' + -a + 'deg)';
+  });
+  fx.pull = 1;
+  requestAnimationFrame(function turn(now) {
+    if (!reel.isConnected || skipping) return;
+    const t = Math.min(1, Math.max(0, now - t0) / ms), pos = 2 + (last - 2) * (1 - (1 - t) ** 4);
+    place(pos);
+    if (Math.round(pos) !== at) { at = Math.round(pos); if (t > .35) aim.animate([{ transform: 'scale(1.018)' }, { transform: 'none' }], 170); }
+    if (t < 1) requestAnimationFrame(turn);
+  });
+  await wait(ms + 40);
+  if (!skipping) { place(last); aim.classList.add('hit'); }
+  await wait(650);
+  fx.pull = 0;
 }
 
 function reveal(c, showId) {
-  const r = el('div', 'reveal'), p = el('p');
+  const still = calm.matches || skipping, r = el('div', 'reveal'), medal = el('div', 'medal'), p = el('p');
   const short = c.text.length > 180 ? c.text.slice(0, 180).trimEnd() + '…' : c.text;
-  short.split(/\s+/).forEach((w, i) => { const s = el('span', '', w); s.style.animationDelay = .45 + i * .05 + 's'; p.append(s, ' '); });
-  r.append(avatar(c), el('h3', '', c.name), p);
+  short.split(/\s+/).forEach((w, i) => { const s = el('span', '', w); s.style.animationDelay = .55 + i * .05 + 's'; p.append(s, ' '); });
+  medal.append(avatar(c)); r.append(medal, el('h3', '', c.name), p);
   if (showId) {
-    const id = el('div', 'id'); id.setAttribute('aria-label', 'BGMI ID ' + c.bgmi);
-    [...c.bgmi].forEach((d, i) => { const s = el('span', '', d); s.style.animationDelay = .8 + i * .07 + 's'; id.append(s); });
-    r.append(id);
+    const id = el('div', 'id'), tiles = [...c.bgmi].map(d => el('span', still ? 'on' : '', still ? d : rand(10)));
+    id.setAttribute('role', 'img'); id.setAttribute('aria-label', 'BGMI ID ' + c.bgmi);
+    id.append(...tiles); r.append(id);
+    if (!still) { // digits scramble, then lock in from left to right
+      const t0 = performance.now(), timer = setInterval(() => {
+        const locked = Math.floor((performance.now() - t0 - 700) / 90);
+        tiles.forEach((s, i) => { if (i <= locked || skipping) { s.textContent = c.bgmi[i]; s.className = 'on'; } else s.textContent = rand(10); });
+        if (skipping || locked >= 9 || !id.isConnected) clearInterval(timer);
+      }, 45);
+    }
   }
-  $('view').replaceChildren(el('div', 'shock'), r, el('div', 'flash'));
-  if (calm.matches || skipping) return;
+  $('view').classList.toggle('still', still);
+  $('view').replaceChildren(el('div', 'rays'), el('div', 'shock'), el('div', 'shock'), el('div', 'shock'), r, el('div', 'flash'));
+  if (still) return;
   $('stage').classList.remove('shake'); void $('stage').offsetWidth; $('stage').classList.add('shake');
-  burst();
+  fx.strike(); fx.confetti(130);
 }
 
-// Lightning strikes and confetti
-let raf = 0;
-function burst() {
-  const cv = $('fx'), g = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
-  cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const cols = ['#00e5ff', '#ffffff', '#4d7dff', '#ff4fa3'], R = Math.random;
-  const bits = Array.from({ length: 110 }, () => {
-    const a = R() * Math.PI * 2, v = 120 + R() * 380;
-    return { x: W / 2, y: H * .4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 140, s: 4 + R() * 6, r: R() * 6, w: R() * 10 - 5, c: cols[Math.floor(R() * 4)] };
-  });
-  const bolt = () => {
-    const fromLeft = R() < .5, pts = []; let x = fromLeft ? R() * W * .3 : W - R() * W * .3, y = 0;
-    while (y < H) { pts.push([x, y]); y += 14 + R() * 22; x += (R() - .5) * 60; }
-    return pts;
+function finale() {
+  const f = el('div', 'finale' + (winners.length > 6 ? ' many' : '')), ul = el('ul'), max = innerWidth < 520 ? 8 : 14;
+  winners.slice(0, max).forEach((w, i) => { const li = el('li'); li.style.animationDelay = .2 + i * .1 + 's'; li.append(avatar(w.c), el('b', '', w.c.name)); ul.append(li); });
+  f.append(el('h3', '', winners.length + ' winners'), ul);
+  if (winners.length > max) f.append(el('div', '', 'and ' + (winners.length - max) + ' more in the list below'));
+  $('tag').textContent = 'Draw complete';
+  $('view').classList.toggle('still', calm.matches);
+  $('view').replaceChildren(el('div', 'rays'), f);
+  if (!calm.matches) { fx.confetti(180); setTimeout(() => f.isConnected && fx.confetti(120), 700); }
+}
+
+// Canvas effects: drifting sparks behind, lightning and confetti in front
+const fx = (() => {
+  const R = Math.random, back = $('sky'), front = $('fx'), b = back.getContext('2d'), g = front.getContext('2d');
+  const cols = ['#00e5ff', '#ffffff', '#4d7dff', '#ff4fa3', '#8fe9f7'];
+  let W = 0, H = 0, bits = [], sparks = [], bolts = [], boltT = 0, boltNext = 0, prev = 0, on = false, seen = false, dirty = false;
+  const self = { pull: 0 };
+  const mote = () => ({ x: R() * W, y: R() * H, vx: (R() - .5) * 10, vy: -6 - R() * 16, s: .6 + R() * 1.8, a: .25 + R() * .6 });
+  let motes = [];
+  function size() {
+    const d = Math.min(2, devicePixelRatio || 1); W = back.clientWidth; H = back.clientHeight;
+    for (const [c, x] of [[back, b], [front, g]]) { c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); }
+    motes = Array.from({ length: 70 }, mote);
+  }
+  // A jagged path from the top edge to the winner's picture, with side branches
+  function bolt() {
+    const X = W / 2, Y = H * .28, x0 = R() * W, n = 11, main = [], out = [main];
+    for (let i = 0; i <= n; i++) {
+      const k = i / n, j = i && i < n ? 34 * (1 - k * .5) : 0, q = [x0 + (X - x0) * k + (R() - .5) * j * 2, Y * k + (R() - .5) * j * .5];
+      main.push(q);
+      if (i > 1 && i < n && R() < .4) { const s = [q]; let [x, y] = q; const dir = R() < .5 ? -1 : 1; for (let m = 0; m < 4; m++) s.push([x += dir * (8 + R() * 24), y += 8 + R() * 22]); out.push(s); }
+    }
+    return out;
+  }
+  self.strike = () => {
+    boltT = .8; boltNext = 0;
+    for (let i = 0; i < 70; i++) { const a = R() * 6.283, v = 140 + R() * 460; sparks.push({ x: W / 2, y: H * .28, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: .5 + R() * .8, t: 0 }); }
   };
-  let bolts = [], next = 0, t0 = 0, prev = 0;
-  cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(function frame(now) {
-    t0 ||= now; const t = (now - t0) / 1000, dt = Math.min(.04, prev ? (now - prev) / 1000 : 0); prev = now;
-    g.clearRect(0, 0, W, H);
-    if (t > 2.6) return;
-    if (t < .75) {
-      if (t >= next) { bolts = [bolt(), bolt()]; next = t + .11; }
-      for (const [w, c] of [[9, 'rgba(0,229,255,.22)'], [2.5, '#e6fdff']]) {
+  self.confetti = n => { // two cannons, one in each lower corner
+    for (let i = 0; i < n; i++) {
+      const left = i % 2, v = 380 + R() * 420, a = (50 + R() * 32) * Math.PI / 180;
+      bits.push({ x: left ? -8 : W + 8, y: H - 60, vx: Math.cos(a) * v * (left ? 1 : -1) * Math.min(1, W / 620), vy: -Math.sin(a) * v, s: 5 + R() * 6, r: R() * 6, w: R() * 8 - 4, f: R() * 6, fw: 5 + R() * 9, c: cols[i % 5], t: 0, l: 2.6 + R() * 1.4, o: R() < .25 });
+    }
+  };
+  function frame(now) {
+    if (!on) return;
+    const dt = Math.min(.04, (now - prev) / 1000 || 0), cx = W / 2, cy = (H - 60) / 2; prev = now;
+    b.clearRect(0, 0, W, H); b.strokeStyle = b.fillStyle = '#8fe9f7'; b.lineCap = 'round';
+    for (const m of motes) {
+      if (self.pull) { // swirl into the centre while the drum turns
+        const dx = cx - m.x, dy = cy - m.y, d = Math.hypot(dx, dy) || 1;
+        m.vx += ((dx / d * 420 - dy / d * 190) - m.vx) * dt * 3; m.vy += ((dy / d * 420 + dx / d * 190) - m.vy) * dt * 3;
+        if (d < 34) { const a = R() * 6.283, k = Math.max(W, H) * .6; m.x = cx + Math.cos(a) * k; m.y = cy + Math.sin(a) * k; m.vx = m.vy = 0; }
+      } else {
+        m.vx += ((R() - .5) * 16 - m.vx) * dt; m.vy += (-14 - m.vy) * dt;
+        if (m.y < -4 || m.x < -4 || m.x > W + 4 || m.y > H + 4) { Object.assign(m, mote()); m.y = H; }
+      }
+      m.x += m.vx * dt; m.y += m.vy * dt;
+      b.globalAlpha = m.a; b.lineWidth = m.s * 1.6; b.beginPath(); b.moveTo(m.x, m.y); b.lineTo(m.x - m.vx * .05, m.y - m.vy * .05 + .1); b.stroke();
+    }
+    const live = bits.length || sparks.length || boltT > 0;
+    if (live || dirty) g.clearRect(0, 0, W, H);
+    dirty = live;
+    if (boltT > 0) {
+      boltT -= dt; boltNext -= dt;
+      if (boltNext <= 0) { bolts = [...bolt(), ...bolt(), ...bolt()]; boltNext = .1; }
+      g.lineJoin = 'round';
+      for (const [w, c] of [[14, 'rgba(77,125,255,.16)'], [7, 'rgba(0,229,255,.3)'], [2.2, '#f2feff']]) {
         g.lineWidth = w; g.strokeStyle = c;
-        for (const b of bolts) { g.beginPath(); b.forEach(q => g.lineTo(...q)); g.stroke(); }
+        for (const q of bolts) { g.beginPath(); q.forEach(k => g.lineTo(...k)); g.stroke(); }
       }
     }
-    g.globalAlpha = Math.min(1, (2.6 - t) * 1.5);
-    for (const b of bits) {
-      b.vy += 420 * dt; b.vx *= .985; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.w * dt;
-      g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.fillStyle = b.c; g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); g.restore();
+    g.lineCap = 'round'; g.strokeStyle = '#c9f8ff'; g.lineWidth = 2;
+    for (const p of sparks) {
+      p.t += dt; p.vx *= 1 - 1.8 * dt; p.vy = p.vy * (1 - 1.8 * dt) + 160 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      g.globalAlpha = Math.max(0, 1 - p.t / p.l); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .04, p.y - p.vy * .04); g.stroke();
+    }
+    for (const p of bits) {
+      p.t += dt; p.vx *= 1 - 1.1 * dt; p.vy += (p.vy > 90 ? 0 : 620) * dt; p.f += p.fw * dt; p.r += p.w * dt;
+      p.x += (p.vx + Math.sin(p.f) * 26) * dt; p.y += p.vy * dt;
+      g.globalAlpha = Math.max(0, Math.min(1, (p.l - p.t) * 1.6)); g.fillStyle = p.c;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.cos(p.f)); // flutter
+      if (p.o) { g.beginPath(); g.arc(0, 0, p.s / 2, 0, 6.3); g.fill(); } else g.fillRect(-p.s / 2, -p.s / 3.4, p.s, p.s / 1.7);
+      g.restore();
     }
     g.globalAlpha = 1;
-    raf = requestAnimationFrame(frame);
-  });
-}
+    sparks = sparks.filter(p => p.t < p.l); bits = bits.filter(p => p.t < p.l && p.y < H + 20);
+    requestAnimationFrame(frame);
+  }
+  function power() { // only runs while the stage is on screen
+    const want = seen && !calm.matches;
+    if (want && !on) { on = true; prev = performance.now(); requestAnimationFrame(frame); }
+    else if (!want && on) { on = false; b.clearRect(0, 0, W, H); g.clearRect(0, 0, W, H); bits = []; sparks = []; boltT = 0; }
+  }
+  new ResizeObserver(size).observe(back);
+  new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; power(); }).observe(back);
+  calm.addEventListener('change', power);
+  return self;
+})();
 
 /* ---------- Draw ---------- */
 
@@ -494,7 +651,7 @@ async function show(c, i, total, pool) {
   const showId = $('bgmi').checked && !!c.bgmi;
   await spin(c, pool);
   reveal(c, showId);
-  await wait(calm.matches ? 600 : 3200);
+  await wait(calm.matches ? 600 : $('auto').checked ? 3800 : 2000);
   winners[i] = { c, showId };
   const li = row(winners[i], i), old = $('list').children[i];
   old ? old.replaceWith(li) : $('list').append(li);
@@ -502,12 +659,31 @@ async function show(c, i, total, pool) {
   $('live').textContent = 'Winner ' + (i + 1) + ': ' + c.name;
 }
 
+// Auto off: hold after each winner until Next is pressed, or Auto is switched back on.
+let go = null, showAll = false;
+function gate() {
+  if ($('auto').checked) return Promise.resolve();
+  return new Promise(r => { go = () => { go = null; nextBtn(); r(); }; nextBtn(); $('next').focus({ preventScroll: true }); });
+}
+function nextBtn() {
+  const n = $('next'), ready = !!go || (showAll && !busy);
+  n.hidden = $('auto').checked; n.disabled = !ready; n.classList.toggle('ready', ready);
+  n.textContent = showAll && !busy ? 'Show all winners' : 'Next winner';
+}
+
 async function run(picks, start, total, pool) {
-  lock(true); skipping = false; $('skip').hidden = calm.matches;
+  lock(true); skipping = showAll = false; nextBtn();
   $('stage').scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
-  for (let k = 0; k < picks.length; k++) await show(picks[k], start + k, total, pool);
+  for (let k = 0; k < picks.length; k++) {
+    $('skip').hidden = calm.matches || skipping;
+    await show(picks[k], start + k, total, pool);
+    if (!$('auto').checked) skipping = false; // Skip covers one winner when Auto is off, the rest when it's on
+    if (k < picks.length - 1) { if (!$('auto').checked) $('skip').hidden = true; await gate(); }
+  }
   $('skip').hidden = true; skipping = false;
   lock(false); refresh();
+  if (picks.length > 1) { if ($('auto').checked) finale(); else showAll = true; }
+  nextBtn();
 }
 
 function pick() {
@@ -539,6 +715,10 @@ $('form').addEventListener('submit', e => { e.preventDefault(); if (!busy) data 
 $('url').addEventListener('input', () => { if (data) clear(); say(''); });
 $('reload').onclick = load;
 $('stop').onclick = () => loader?.abort();
+$('next').onclick = () => { if (go) go(); else if (showAll && !busy) { showAll = false; finale(); nextBtn(); } };
+$('auto').checked = store.get('auto') !== '0';
+$('auto').addEventListener('change', () => { store.set('auto', $('auto').checked ? '1' : '0'); if ($('auto').checked && go) go(); nextBtn(); });
+nextBtn();
 $('skip').onclick = () => { skipping = true; $('skip').hidden = true; wake?.(); };
 $('copy').onclick = () => copy(winners.map((w, i) => (i + 1) + '. ' + w.c.name + (w.showId ? ' | BGMI ID ' + w.c.bgmi : '') + ' | ' + w.c.text.replace(/\s+/g, ' ')).join('\n'), $('copy'));
 const setCount = n => { $('count').value = n; $('count').value = want(); store.set('count', want()); refresh(); };
