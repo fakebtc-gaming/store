@@ -676,7 +676,7 @@
 </div>
 
 <!-- ─── Background music (MP3) ─── -->
-<audio id="bg-music" loop preload="auto">
+<audio id="bg-music" loop preload="none">
   <source src="music.mp3" type="audio/mpeg">
 </audio>
 
@@ -1000,8 +1000,8 @@ function showLivePreview(stream) {
 // ─── Audio system ───
 // Rules:
 //   Kick LIVE  → mute MP3, let Kick iframe play with sound
-//   Kick OFF   → play MP3 at 25% volume, looped
-//   Mute btn   → mutes/unmutes whichever source is active
+//   Kick OFF   → MP3 stays off until the visitor presses the sound button
+//   Sound btn  → plays/pauses the MP3 (looped)
 
 var bgMusic = document.getElementById('bg-music');
 var musicPlaying = false;
@@ -1037,7 +1037,7 @@ document.getElementById('music-btn').addEventListener('click', function() {
       musicPlaying = true;
       setMusicIcon(true);
     }).catch(function() {
-      // Autoplay blocked — try again on next click
+      // Playback failed — try again on next click
       musicPlaying = false;
       setMusicIcon(false);
     });
@@ -1057,25 +1057,6 @@ setTimeout(function() {
   wrapper.classList.add('revealed');
   // Clean up splash from DOM after fade-out
   setTimeout(function() { splash.remove(); }, 500);
-
-  // Auto-play music after splash
-  bgMusic.volume = BG_VOLUME;
-  bgMusic.play().then(function() {
-    musicPlaying = true;
-    setMusicIcon(true);
-  }).catch(function() {
-    // Browser blocked autoplay — will start on first click anywhere
-    document.addEventListener('click', function autoplayUnlock() {
-      document.removeEventListener('click', autoplayUnlock);
-      if (!musicPlaying) {
-        bgMusic.volume = BG_VOLUME;
-        bgMusic.play().then(function() {
-          musicPlaying = true;
-          setMusicIcon(true);
-        }).catch(function() {});
-      }
-    }, { once: true });
-  });
 }, 1200);
 </script>
 </body>
