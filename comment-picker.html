@@ -72,11 +72,10 @@ input:focus { border-color: var(--accent); }
 .under:not(:has(button:not([hidden]))) { display: none; }
 .msg { margin-top: 14px; font-size: 14px; color: var(--fg-dim); overflow-wrap: anywhere; }
 .msg.err { color: var(--danger); }
-details { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; font-size: 14px; }
-summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
-details ol { margin: 8px 0 12px 20px; color: var(--fg-dim); }
-details input { margin-bottom: 6px; }
-details p { color: var(--fg-dim); font-size: 13px; }
+.acct { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; font-size: 14px; color: var(--fg-dim); }
+.acct p { flex: 1 1 260px; }
+.gbtn { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 1px solid #747775; border-radius: 10px; background: #fff; color: #1f1f1f; font-size: 14px; font-weight: 500; }
+.gbtn svg { width: 18px; height: 18px; }
 
 .video { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
 .video img { width: 120px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; flex: none; }
@@ -180,17 +179,13 @@ details p { color: var(--fg-dim); font-size: 13px; }
     </div>
     <p class="msg" id="msg" role="status" hidden></p>
 
-    <details id="keybox">
-      <summary>YouTube API key</summary>
-      <ol>
-        <li>Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> in Google Cloud and enable it.</li>
-        <li>Under Credentials, create an API key.</li>
-        <li>Paste it here.</li>
-      </ol>
-      <label class="lbl" for="key">API key</label>
-      <input type="password" id="key" autocomplete="off" spellcheck="false">
-      <p>Saved only in this browser and sent only to Google.</p>
-    </details>
+    <div class="acct">
+      <button type="button" class="gbtn" id="signin">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Sign in with Google</button>
+      <button type="button" class="link-btn" id="signout" hidden>Sign out</button>
+      <p id="acct">Google asks for permission to manage your YouTube account. This page only reads the video’s title and comments.</p>
+    </div>
   </form>
 
   <section class="panel" id="info" hidden aria-label="Loaded comments">
@@ -212,11 +207,14 @@ details p { color: var(--fg-dim); font-size: 13px; }
   <div role="status" id="live" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 </div>
 
+<script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 {
-/* Optional: put a key here so the page never asks for one. Anyone can read it in the page source,
-   so first restrict it in Google Cloud to https://fakebtc.store/* and to YouTube Data API v3. */
-const API_KEY = '';
+/* OAuth client ID from Google Cloud (type: Web application). It is public, so it is safe here.
+   Never put the client secret in this file. */
+const CLIENT_ID = '';
+// The only permission Google accepts for reading comments with a signed-in account.
+const SCOPE = 'https://www.googleapis.com/auth/youtube.force-ssl';
 const API = 'https://www.googleapis.com/youtube/v3/';
 
 const $ = id => document.getElementById(id);
@@ -300,24 +298,51 @@ function draw(pool, n) {
 const REASONS = {
   commentsDisabled: 'Comments are turned off on this video.',
   videoNotFound: 'YouTube can’t find this video. Check the link, and that the video isn’t private.',
-  quotaExceeded: 'This API key has used up its YouTube quota for today. It resets at midnight Pacific time.',
-  dailyLimitExceeded: 'This API key has used up its YouTube quota for today. It resets at midnight Pacific time.',
-  accessNotConfigured: 'YouTube Data API v3 isn’t enabled for this key. Enable it in Google Cloud, wait a few minutes and try again.',
-  API_KEY_INVALID: 'YouTube rejected the API key. Check it and try again.',
-  API_KEY_HTTP_REFERRER_BLOCKED: 'This API key isn’t allowed on this website. Add the site to the key’s restrictions in Google Cloud.'
+  quotaExceeded: 'The picker has used up its YouTube quota for today. It resets at midnight Pacific time.',
+  dailyLimitExceeded: 'The picker has used up its YouTube quota for today. It resets at midnight Pacific time.',
+  accessNotConfigured: 'YouTube Data API v3 isn’t enabled in your Google Cloud project. Enable it, wait a few minutes and try again.',
+  SERVICE_DISABLED: 'YouTube Data API v3 isn’t enabled in your Google Cloud project. Enable it, wait a few minutes and try again.',
+  ACCESS_TOKEN_SCOPE_INSUFFICIENT: 'YouTube permission wasn’t given. Sign in again and tick the YouTube box.',
+  youtubeSignupRequired: 'This Google account has no YouTube channel. Sign in with one that does.'
 };
+
+// The access token lives only in this page's memory, never in storage.
+let token = null, expires = 0;
+const signedIn = () => token && Date.now() < expires;
+function account() {
+  const on = signedIn();
+  $('signin').hidden = on; $('signout').hidden = !on;
+  $('acct').textContent = on ? 'Signed in with Google. This lasts about an hour.'
+    : 'Google asks for permission to manage your YouTube account. This page only reads the video’s title and comments.';
+}
+function forget() { token = null; expires = 0; account(); }
+function signIn() { // must start straight from a click, or the browser blocks Google's window
+  if (!CLIENT_ID) return Promise.reject(new Error('Google sign-in isn’t set up yet. Add your client ID to CLIENT_ID in this file.'));
+  const g = window.google?.accounts?.oauth2;
+  if (!g) return Promise.reject(new Error('Google sign-in hasn’t loaded. Wait a moment and try again, or turn off your ad blocker for this page.'));
+  return new Promise((ok, no) => g.initTokenClient({
+    client_id: CLIENT_ID, scope: SCOPE,
+    callback: t => {
+      if (t.error || !t.access_token) return no(new Error(t.error === 'access_denied' ? 'Google sign-in was cancelled.' : 'Google sign-in failed: ' + (t.error_description || t.error || 'unknown error')));
+      if (!g.hasGrantedAllScopes(t, SCOPE)) return no(new Error(REASONS.ACCESS_TOKEN_SCOPE_INSUFFICIENT));
+      token = t.access_token; expires = Date.now() + (t.expires_in - 60) * 1000; account(); ok();
+    },
+    error_callback: e => no(new Error(e.type === 'popup_failed_to_open' ? 'Your browser blocked Google’s sign-in window. Allow pop-ups for this page and try again.' : 'Google sign-in was closed before it finished.'))
+  }).requestAccessToken());
+}
+
 async function api(path, params, signal) {
   let r;
-  try { r = await fetch(API + path + '?' + new URLSearchParams(params), { signal }); }
+  try { r = await fetch(API + path + '?' + new URLSearchParams(params), { signal, headers: { Authorization: 'Bearer ' + token } }); }
   catch (e) { if (e.name === 'AbortError') throw e; throw new Error('Couldn’t reach YouTube. Check your connection and try again.'); }
   const j = await r.json().catch(() => ({}));
   if (r.ok) return j;
+  if (r.status === 401) { forget(); throw new Error('Your Google sign-in has expired. Load the comments again to sign back in.'); }
   const er = j.error || {};
   const codes = [...(er.details || []).map(d => d.reason), ...(er.errors || []).map(d => d.reason)];
   const hit = codes.find(c => REASONS[c]);
-  const e = new Error(hit ? REASONS[hit] : 'YouTube returned an error: ' + (er.message || r.status).toString().replace(/<[^>]*>/g, ''));
-  e.key = /^API_KEY|accessNot/.test(hit || '');
-  throw e;
+  if (hit === 'ACCESS_TOKEN_SCOPE_INSUFFICIENT') forget();
+  throw new Error(hit ? REASONS[hit] : 'YouTube returned an error: ' + (er.message || r.status).toString().replace(/<[^>]*>/g, ''));
 }
 
 const toComment = t => {
@@ -329,20 +354,22 @@ const toComment = t => {
 async function load() {
   const id = videoId($('url').value);
   if (!id) { say('Paste a full YouTube video link, such as https://youtu.be/ followed by the video code.', true); $('url').focus(); return; }
-  const key = API_KEY || $('key').value.trim();
-  if (!key) { $('keybox').open = true; say('Add your YouTube API key below to load real comments.', true); $('key').focus(); return; }
+  if (!signedIn()) {
+    lock(true); say('Finish signing in with Google…');
+    try { await signIn(); } catch (e) { say(e.message, true); return; } finally { lock(false); }
+  }
   clear();
   loader = new AbortController();
   const seen = new Map();
   let video = null, stopped = false;
   lock(true); $('stop').hidden = false; say('Finding the video…');
   try {
-    const v = await api('videos', { part: 'snippet', id, key }, loader.signal);
+    const v = await api('videos', { part: 'snippet', id }, loader.signal);
     video = v.items?.[0]?.snippet;
     if (!video) throw new Error(REASONS.videoNotFound);
     let page = '';
     do {
-      const q = { part: 'snippet', videoId: id, maxResults: 100, order: 'time', textFormat: 'plainText', key };
+      const q = { part: 'snippet', videoId: id, maxResults: 100, order: 'time', textFormat: 'plainText' };
       if (page) q.pageToken = page;
       const j = await api('commentThreads', q, loader.signal);
       for (const t of j.items || []) { const c = toComment(t); seen.set(c.id, c); }
@@ -351,13 +378,13 @@ async function load() {
     } while (page);
   } catch (e) {
     stopped = e.name === 'AbortError';
-    if (!stopped) { say(e.message, true); if (e.key && !API_KEY) $('keybox').open = true; }
+    if (!stopped) { say(e.message, true); }
     seen.clear();
   }
   loader = null; $('stop').hidden = true;
   if (stopped) say('Loading stopped. A draw needs every comment, so load again when you’re ready.');
   else if (video && seen.size) {
-    say(''); $('keybox').open = false;
+    say('');
     data = { id, title: video.title, hostId: video.channelId, comments: [...seen.values()] };
   } else if (video && !$('msg').classList.contains('err')) say('This video has no comments yet.', true);
   lock(false); refresh();
@@ -368,7 +395,7 @@ async function load() {
 function say(t, err) { $('msg').textContent = t; $('msg').hidden = !t; $('msg').classList.toggle('err', !!err); }
 function lock(on) {
   busy = on;
-  for (const id of ['url', 'unique', 'bgmi', 'count', 'less', 'more', 'main', 'reload', 'key']) $(id).disabled = on;
+  for (const id of ['url', 'unique', 'bgmi', 'count', 'less', 'more', 'main', 'reload', 'signin', 'signout']) $(id).disabled = on;
   document.querySelectorAll('.redraw').forEach(b => b.disabled = on);
 }
 function clear() {
@@ -569,9 +596,9 @@ for (const id of ['unique', 'bgmi']) {
   $(id).addEventListener('change', () => { store.set(id, $(id).checked ? '1' : '0'); refresh(); });
 }
 if (store.get('count')) { $('count').value = store.get('count'); $('count').value = want(); }
-$('key').value = store.get('key') || '';
-$('key').addEventListener('change', () => store.set('key', $('key').value.trim()));
-$('keybox').hidden = !!API_KEY;
+$('signin').onclick = () => { say(''); signIn().catch(e => say(e.message, true)); };
+$('signout').onclick = () => { const t = token; forget(); window.google?.accounts?.oauth2?.revoke(t, () => {}); say('Signed out, and the picker’s access to your account was removed.'); };
+try { localStorage.removeItem('picker.key'); } catch {} // left over from the API key version
 }
 </script>
 </body>
