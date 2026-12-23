@@ -22,5 +22,11 @@
     "url": "https://instagram.com/fake__btc",
     "icon": "instagram",
     "row": 2
+  },
+  {
+    "name": "Comment Picker",
+    "url": "comment-picker.html",
+    "icon": "gift",
+    "row": 2
   }
 ]

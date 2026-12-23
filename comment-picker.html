@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FakeBTC Comment Picker</title>
+<meta name="description" content="Pick random giveaway winners from the comments on a YouTube video.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same tokens as index.html */
+:root {
+  --bg: #0c0e14; --bg-card: #141722; --bg-card-hover: #1a1e2e; --fg: #e2e4ea; --fg-dim: #9297aa;
+  --accent: #00e5ff; --accent-glow: rgba(0,229,255,.25); --accent-dim: #007a8a; --accent-text: #00e5ff;
+  --on-accent: #0c0e14; --border: rgba(255,255,255,.09); --danger: #ff7b7b; --radius: 14px;
+  --font-display: 'Chakra Petch', sans-serif; --font-body: 'Inter', system-ui, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f0f2f5; --bg-card: #fff; --bg-card-hover: #f7f8fa; --fg: #1a1c24; --fg-dim: #5c6070;
+    --accent: #0097a7; --accent-glow: rgba(0,151,167,.18); --accent-dim: #006874; --accent-text: #006874;
+    --on-accent: #fff; --border: rgba(0,0,0,.12); --danger: #b3261e; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f0f2f5; --bg-card: #fff; --bg-card-hover: #f7f8fa; --fg: #1a1c24; --fg-dim: #5c6070;
+  --accent: #0097a7; --accent-glow: rgba(0,151,167,.18); --accent-dim: #006874; --accent-text: #006874;
+  --on-accent: #fff; --border: rgba(0,0,0,.12); --danger: #b3261e; color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.5 var(--font-body); min-height: 100vh; overflow-x: hidden; }
+a { color: var(--accent-text); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled, input:disabled { cursor: not-allowed; opacity: .5; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrapper { max-width: 780px; margin: 0 auto; padding: 24px 16px 60px; }
+
+.top { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+.top img { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; }
+.top h1 { font: 700 clamp(24px, 6vw, 34px)/1.1 var(--font-display); }
+.top a { font-size: 14px; text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+
+.panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+.panel h2 { font: 600 20px/1.2 var(--font-display); }
+label.lbl { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+input[type=url], input[type=password], input[type=text] {
+  width: 100%; height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
+}
+input:focus { border-color: var(--accent); }
+.bar { display: flex; gap: 8px; margin-top: 12px; }
+.opt, .step { display: flex; align-items: center; height: 44px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.opt { gap: 8px; padding: 0 10px; cursor: pointer; }
+.opt:hover { background: var(--bg-card-hover); }
+.opt:has(input:checked) { border-color: var(--accent); }
+.opt input { appearance: none; flex: none; width: 32px; height: 18px; border-radius: 9px; background: var(--fg-dim); position: relative; transition: background .2s; cursor: inherit; }
+.opt input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.opt input:checked { background: var(--accent-dim); }
+.opt input:checked::after { transform: translateX(14px); }
+.step { background: var(--bg); padding-left: 10px; }
+.step button { flex: none; width: 32px; height: 42px; border: 0; background: none; font-size: 18px; }
+.step button:hover { color: var(--accent-text); }
+.step input { flex: none; width: 32px; height: 42px; border: 0; background: none; text-align: center; font: 700 16px var(--font-display); appearance: textfield; -moz-appearance: textfield; }
+.step input::-webkit-inner-spin-button { appearance: none; }
+.main-btn { flex: 1 1 auto; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 700 15px var(--font-display); white-space: nowrap; transition: box-shadow .2s, transform .2s; }
+.main-btn:hover:not(:disabled) { box-shadow: 0 6px 22px var(--accent-glow); transform: translateY(-1px); }
+.link-btn { min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--accent-text); font-size: 14px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; }
+.link-btn:hover:not(:disabled) { border-color: var(--accent); }
+.under { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.under:not(:has(button:not([hidden]))) { display: none; }
+.msg { margin-top: 14px; font-size: 14px; color: var(--fg-dim); overflow-wrap: anywhere; }
+.msg.err { color: var(--danger); }
+details { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; font-size: 14px; }
+summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+details ol { margin: 8px 0 12px 20px; color: var(--fg-dim); }
+details input { margin-bottom: 6px; }
+details p { color: var(--fg-dim); font-size: 13px; }
+
+.video { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.video img { width: 120px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; flex: none; }
+.video b { display: block; line-height: 1.35; overflow-wrap: anywhere; }
+.video span { font-size: 14px; color: var(--fg-dim); }
+.counts { display: grid; gap: 8px; font-size: 14px; }
+.counts div { display: grid; grid-template-columns: 170px 1fr 56px; gap: 10px; align-items: center; }
+.counts i { height: 8px; border-radius: 4px; background: var(--accent-dim); min-width: 2px; transition: width .4s; }
+.counts div:last-child { font-weight: 600; }
+.counts div:last-child i { background: var(--accent); }
+.counts output { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Stage */
+.stage { position: relative; height: 340px; overflow: hidden; padding: 0; background: #0a1020; color: #e8f6ff; border-color: var(--accent-dim); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.stage .tag { position: absolute; top: 14px; left: 18px; z-index: 4; font: 600 15px var(--font-display); color: #8fe9f7; }
+.stage .skip { position: absolute; top: 6px; right: 8px; z-index: 5; color: #8fe9f7; border-color: transparent; }
+.idle { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; font: 600 20px/1.3 var(--font-display); color: #9fb6cc; }
+.reel { position: absolute; inset: 50px 0 0; height: 270px; overflow: hidden;
+  -webkit-mask: linear-gradient(transparent, #000 35%, #000 65%, transparent); mask: linear-gradient(transparent, #000 35%, #000 65%, transparent); }
+.reel .row { height: 90px; display: flex; align-items: center; gap: 14px; padding: 0 28px; }
+.reel .row p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: #a9bfd2; }
+.reel .row b { display: block; font: 600 18px var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aim { position: absolute; left: 12px; right: 12px; top: 140px; height: 90px; border: 2px solid #00e5ff; border-radius: 12px; box-shadow: 0 0 24px rgba(0,229,255,.35), inset 0 0 24px rgba(0,229,255,.12); }
+.ava { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; color: #fff; font: 700 20px var(--font-display); position: relative; }
+.ava img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.reveal { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 40px 24px 18px; text-align: center; }
+.reveal .ava { width: 88px; height: 88px; font-size: 34px; box-shadow: 0 0 0 3px #00e5ff, 0 0 36px rgba(0,229,255,.6); animation: slam .5s cubic-bezier(.2,1.6,.4,1) both; }
+.reveal h3 { font: 700 clamp(24px, 6vw, 34px)/1.1 var(--font-display); color: #fff; max-width: 100%; overflow-wrap: anywhere; animation: rise .4s .2s both; }
+.reveal p { max-width: 54ch; max-height: 72px; overflow: hidden; overflow-wrap: anywhere; }
+.reveal p span { display: inline-block; white-space: pre-wrap; animation: rise .35s both; max-width: 100%; }
+.id { display: inline-flex; gap: 3px; margin-top: 4px; }
+.id span { width: 24px; padding: 3px 0; border-radius: 5px; background: #00e5ff; color: #0a1020; font: 700 18px/1.3 var(--font-display); animation: flip .4s both; }
+.shock { position: absolute; left: 50%; top: 40%; width: 80px; height: 80px; margin: -40px; border: 3px solid #00e5ff; border-radius: 50%; animation: shock .8s ease-out both; }
+.flash { position: absolute; inset: 0; background: #d8fbff; animation: flash .5s ease-out both; pointer-events: none; }
+.shake { animation: shake .4s; }
+@keyframes slam { from { opacity: 0; transform: scale(3); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes flip { from { opacity: 0; transform: rotateX(90deg) translateY(-10px); } }
+@keyframes shock { to { transform: scale(10); opacity: 0; } }
+@keyframes flash { from { opacity: .85; } to { opacity: 0; } }
+@keyframes shake { 20% { transform: translate(-6px,3px); } 40% { transform: translate(6px,-3px); } 60% { transform: translate(-4px,-2px); } 80% { transform: translate(3px,2px); } }
+
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.win { list-style: none; }
+.win li { display: grid; grid-template-columns: 28px 52px 1fr; gap: 12px; align-items: start; padding: 16px 0; border-top: 1px solid var(--border); animation: rise .5s both; }
+.win li:first-child { margin-top: 12px; }
+.win .n { font: 700 22px/52px var(--font-display); color: var(--accent-text); }
+.win b { font: 600 18px var(--font-display); overflow-wrap: anywhere; }
+.win p { overflow-wrap: anywhere; white-space: pre-line; font-size: 15px; }
+.win .bg { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent-text); }
+.win .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+@media (max-width: 660px) { .bar { display: grid; grid-template-columns: auto 1fr; } }
+@media (max-width: 520px) {
+  .panel { padding: 16px 12px; }
+  .bar { gap: 6px; }
+  .opt { font-size: 13px; gap: 6px; padding: 0 7px; }
+  .main-btn { font-size: 14px; padding: 0 6px; }
+  .stage { padding: 0; }
+  .counts div { grid-template-columns: 120px 1fr 48px; }
+  .video img { width: 96px; }
+  .win li { grid-template-columns: 52px 1fr; }
+  .win .n { grid-column: 1/-1; line-height: 1; }
+  .id span { width: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .flash, .shock { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header class="top">
+    <img src="avatar.jpg" alt="" onerror="this.remove()">
+    <div>
+      <h1>YouTube comment picker</h1>
+      <a href="index.html">Back to FakeBTC Store</a>
+    </div>
+  </header>
+
+  <form class="panel" id="form" novalidate>
+    <label class="lbl" for="url">YouTube video link</label>
+    <input type="url" id="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+
+    <div class="bar">
+      <label class="opt" title="Only one comment per user counts"><input type="checkbox" id="unique" role="switch" checked>Unique subscriber</label>
+      <label class="opt" title="Only comments with a 10-digit BGMI ID, and each ID can win once"><input type="checkbox" id="bgmi" role="switch" checked>Get BGMI ID</label>
+      <div class="step">
+        <label for="count">Winners</label>
+        <button type="button" id="less" aria-label="One fewer winner">&minus;</button>
+        <input type="number" id="count" min="1" max="100" value="3" inputmode="numeric" aria-label="Number of winners">
+        <button type="button" id="more" aria-label="One more winner">+</button>
+      </div>
+      <button class="main-btn" id="main" type="submit">Load comments</button>
+    </div>
+    <div class="under">
+      <button type="button" class="link-btn" id="reload" hidden>Reload comments</button>
+      <button type="button" class="link-btn" id="stop" hidden>Stop loading</button>
+    </div>
+    <p class="msg" id="msg" role="status" hidden></p>
+
+    <details id="keybox">
+      <summary>YouTube API key</summary>
+      <ol>
+        <li>Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> in Google Cloud and enable it.</li>
+        <li>Under Credentials, create an API key.</li>
+        <li>Paste it here.</li>
+      </ol>
+      <label class="lbl" for="key">API key</label>
+      <input type="password" id="key" autocomplete="off" spellcheck="false">
+      <p>Saved only in this browser and sent only to Google.</p>
+    </details>
+  </form>
+
+  <section class="panel" id="info" hidden aria-label="Loaded comments">
+    <div class="video"><img id="thumb" alt=""><div><b id="vtitle"></b><span id="vsub"></span></div></div>
+    <div class="counts" id="counts"></div>
+  </section>
+
+  <section class="panel stage" id="stage" aria-label="Winner draw">
+    <div id="view"><div class="idle">Load a video and your winners appear here</div></div>
+    <canvas id="fx"></canvas>
+    <span class="tag" id="tag"></span>
+    <button type="button" class="link-btn skip" id="skip" hidden>Skip animation</button>
+  </section>
+
+  <section class="panel" id="results" hidden>
+    <div class="head"><h2>Winners</h2><button type="button" class="link-btn" id="copy">Copy winners</button></div>
+    <ol class="win" id="list"></ol>
+  </section>
+  <div role="status" id="live" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+</div>
+
+<script>
+{
+/* Optional: put a key here so the page never asks for one. Anyone can read it in the page source,
+   so first restrict it in Google Cloud to https://fakebtc.store/* and to YouTube Data API v3. */
+const API_KEY = '';
+const API = 'https://www.googleapis.com/youtube/v3/';
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem('picker.' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('picker.' + k, v); } catch {} }
+};
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const num = n => n.toLocaleString('en-IN');
+
+let data = null;      // { id, title, comments, hostId }
+let winners = [];
+let dropped = [];     // winners who were replaced
+let busy = false, loader = null;
+
+/* ---------- Rules ---------- */
+
+function videoId(raw) {
+  const s = raw.trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  let u;
+  try { u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s); } catch { return null; }
+  const host = u.hostname.replace(/^(www|m|music)\./, '');
+  let id = null;
+  if (host === 'youtu.be') id = u.pathname.split('/')[1];
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com')
+    id = u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|live|embed|v)\/([^/]+)/) || [])[1];
+  return /^[\w-]{11}$/.test(id || '') ? id : null;
+}
+
+// Exactly 10 digits: 5123456789, or grouped as 5123 456 789. Longer numbers and +91 phone numbers don't count.
+function bgmiId(text) {
+  const t = text.normalize('NFKC').replace(/\+\s*91[\s-]*\d[\d\s-]*/g, ' ');
+  const solid = t.match(/(?:^|\D)(\d{10})(?!\d)/);
+  if (solid) return solid[1];
+  for (const m of t.match(/\d{3,}(?:[ -]\d{3,})+/g) || []) {
+    const d = m.replace(/\D/g, '');
+    if (d.length === 10) return d;
+  }
+  return null;
+}
+
+// The BGMI rule runs first, so someone who adds their ID in a second comment still gets their one entry.
+function firstPer(list, key) { // keeps the earliest comment for each key
+  const seen = new Map();
+  for (const c of list) { const o = seen.get(key(c)); if (!o || c.at < o.at) seen.set(key(c), c); }
+  return [...seen.values()];
+}
+function filter() {
+  const steps = [];
+  let list = data.comments;
+  steps.push(['Comments loaded', list.length]);
+  if (data.hostId) {
+    const kept = list.filter(c => c.authorId !== data.hostId);
+    if (kept.length !== list.length) steps.push(['Without your own', kept.length]);
+    list = kept;
+  }
+  if ($('bgmi').checked) { list = list.filter(c => c.bgmi); steps.push(['With a BGMI ID', list.length]); }
+  if ($('unique').checked) { list = firstPer(list, c => c.authorId); steps.push(['One per user', list.length]); }
+  // Several accounts posting the same BGMI ID share one entry, so an ID can't win twice.
+  if ($('bgmi').checked) { list = firstPer(list, c => c.bgmi); steps.push(['One per BGMI ID', list.length]); }
+  steps.push(['In the draw', list.length]);
+  return { list, steps };
+}
+
+function rand(n) { // unbiased, from the browser's secure generator
+  const max = Math.floor(2 ** 32 / n) * n, b = new Uint32Array(1);
+  do crypto.getRandomValues(b); while (b[0] >= max);
+  return b[0] % n;
+}
+function draw(pool, n) {
+  const a = pool.slice();
+  n = Math.min(n, a.length);
+  for (let i = 0; i < n; i++) { const j = i + rand(a.length - i); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, n);
+}
+
+/* ---------- Loading ---------- */
+
+const REASONS = {
+  commentsDisabled: 'Comments are turned off on this video.',
+  videoNotFound: 'YouTube can’t find this video. Check the link, and that the video isn’t private.',
+  quotaExceeded: 'This API key has used up its YouTube quota for today. It resets at midnight Pacific time.',
+  dailyLimitExceeded: 'This API key has used up its YouTube quota for today. It resets at midnight Pacific time.',
+  accessNotConfigured: 'YouTube Data API v3 isn’t enabled for this key. Enable it in Google Cloud, wait a few minutes and try again.',
+  API_KEY_INVALID: 'YouTube rejected the API key. Check it and try again.',
+  API_KEY_HTTP_REFERRER_BLOCKED: 'This API key isn’t allowed on this website. Add the site to the key’s restrictions in Google Cloud.'
+};
+async function api(path, params, signal) {
+  let r;
+  try { r = await fetch(API + path + '?' + new URLSearchParams(params), { signal }); }
+  catch (e) { if (e.name === 'AbortError') throw e; throw new Error('Couldn’t reach YouTube. Check your connection and try again.'); }
+  const j = await r.json().catch(() => ({}));
+  if (r.ok) return j;
+  const er = j.error || {};
+  const codes = [...(er.details || []).map(d => d.reason), ...(er.errors || []).map(d => d.reason)];
+  const hit = codes.find(c => REASONS[c]);
+  const e = new Error(hit ? REASONS[hit] : 'YouTube returned an error: ' + (er.message || r.status).toString().replace(/<[^>]*>/g, ''));
+  e.key = /^API_KEY|accessNot/.test(hit || '');
+  throw e;
+}
+
+const toComment = t => {
+  const top = t.snippet.topLevelComment, s = top.snippet;
+  return { id: top.id, name: s.authorDisplayName || 'Unknown user', authorId: s.authorChannelId?.value || s.authorDisplayName,
+    pic: s.authorProfileImageUrl, text: s.textDisplay || '', at: s.publishedAt, bgmi: bgmiId(s.textDisplay || '') };
+};
+
+async function load() {
+  const id = videoId($('url').value);
+  if (!id) { say('Paste a full YouTube video link, such as https://youtu.be/ followed by the video code.', true); $('url').focus(); return; }
+  const key = API_KEY || $('key').value.trim();
+  if (!key) { $('keybox').open = true; say('Add your YouTube API key below to load real comments.', true); $('key').focus(); return; }
+  clear();
+  loader = new AbortController();
+  const seen = new Map();
+  let video = null, stopped = false;
+  lock(true); $('stop').hidden = false; say('Finding the video…');
+  try {
+    const v = await api('videos', { part: 'snippet', id, key }, loader.signal);
+    video = v.items?.[0]?.snippet;
+    if (!video) throw new Error(REASONS.videoNotFound);
+    let page = '';
+    do {
+      const q = { part: 'snippet', videoId: id, maxResults: 100, order: 'time', textFormat: 'plainText', key };
+      if (page) q.pageToken = page;
+      const j = await api('commentThreads', q, loader.signal);
+      for (const t of j.items || []) { const c = toComment(t); seen.set(c.id, c); }
+      page = j.nextPageToken || '';
+      say(num(seen.size) + ' comments loaded…');
+    } while (page);
+  } catch (e) {
+    stopped = e.name === 'AbortError';
+    if (!stopped) { say(e.message, true); if (e.key && !API_KEY) $('keybox').open = true; }
+    seen.clear();
+  }
+  loader = null; $('stop').hidden = true;
+  if (stopped) say('Loading stopped. A draw needs every comment, so load again when you’re ready.');
+  else if (video && seen.size) {
+    say(''); $('keybox').open = false;
+    data = { id, title: video.title, hostId: video.channelId, comments: [...seen.values()] };
+  } else if (video && !$('msg').classList.contains('err')) say('This video has no comments yet.', true);
+  lock(false); refresh();
+}
+
+/* ---------- Page state ---------- */
+
+function say(t, err) { $('msg').textContent = t; $('msg').hidden = !t; $('msg').classList.toggle('err', !!err); }
+function lock(on) {
+  busy = on;
+  for (const id of ['url', 'unique', 'bgmi', 'count', 'less', 'more', 'main', 'reload', 'key']) $(id).disabled = on;
+  document.querySelectorAll('.redraw').forEach(b => b.disabled = on);
+}
+function clear() {
+  data = null; winners = []; dropped = [];
+  $('list').replaceChildren(); $('results').hidden = true; $('tag').textContent = '';
+  idle('Load a video and your winners appear here'); refresh();
+}
+function idle(t) { $('view').replaceChildren(el('div', 'idle', t)); }
+const want = () => Math.min(100, Math.max(1, Math.floor(+$('count').value) || 1));
+
+function refresh() {
+  $('info').hidden = !data;
+  $('reload').hidden = !data;
+  if (!data) { $('main').textContent = 'Load comments'; return; }
+  const { list, steps } = filter(), n = want();
+  $('vtitle').textContent = data.title;
+  $('vsub').textContent = 'Top-level comments only, replies aren’t counted';
+  $('thumb').hidden = !data.id;
+  if (data.id) $('thumb').src = 'https://i.ytimg.com/vi/' + data.id + '/mqdefault.jpg';
+  $('counts').replaceChildren(...steps.map(([label, v]) => {
+    const d = el('div'), bar = el('i');
+    bar.style.width = v / Math.max(1, steps[0][1]) * 100 + '%';
+    d.append(el('span', '', label), bar, el('output', '', num(v)));
+    return d;
+  }));
+  $('main').textContent = winners.length ? 'Pick again' : 'Pick ' + n + (n === 1 ? ' winner' : ' winners');
+  if (!busy) {
+    $('main').disabled = !list.length;
+    if (!list.length) say('No comments match these rules. Turn one off to widen the draw.', true);
+    else if (list.length < n) say('Only ' + list.length + ' in the draw, so everyone in it wins.');
+    else say('');
+    if (!winners.length) idle(list.length ? num(list.length) + (list.length === 1 ? ' entry' : ' entries') + ' ready' : 'No entries match');
+  }
+}
+
+/* ---------- Animation ---------- */
+
+let skipping = false, wake = null;
+const wait = ms => skipping ? Promise.resolve() : new Promise(r => {
+  const t = setTimeout(done, ms); function done() { clearTimeout(t); wake = null; r(); } wake = done;
+});
+
+function avatar(c) {
+  const a = el('span', 'ava', (c.name.replace(/^@/, '')[0] || '?').toUpperCase());
+  let h = 0; for (const ch of c.name) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  a.style.background = 'hsl(' + h + ' 55% 38%)';
+  if (c.pic) { const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => i.remove(); i.src = c.pic; a.append(i); }
+  return a;
+}
+
+async function spin(c, pool) {
+  if (calm.matches || skipping) return;
+  const reel = el('div', 'reel'), strip = el('div'), last = 34;
+  for (let i = 0; i <= last + 1; i++) {
+    const p = i === last ? c : pool[rand(pool.length)], row = el('div', 'row'), t = el('div');
+    t.append(el('b', '', p.name), el('p', '', p.text));
+    row.append(avatar(p), t); strip.append(row);
+  }
+  reel.append(strip); $('view').replaceChildren(reel, el('div', 'aim'));
+  const ms = 3400;
+  strip.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + -(last - 1) * 90 + 'px)' }],
+    { duration: ms, easing: 'cubic-bezier(.1,.75,.12,1)', fill: 'forwards' });
+  await wait(ms + 350);
+}
+
+function reveal(c, showId) {
+  const r = el('div', 'reveal'), p = el('p');
+  const short = c.text.length > 180 ? c.text.slice(0, 180).trimEnd() + '…' : c.text;
+  short.split(/\s+/).forEach((w, i) => { const s = el('span', '', w); s.style.animationDelay = .45 + i * .05 + 's'; p.append(s, ' '); });
+  r.append(avatar(c), el('h3', '', c.name), p);
+  if (showId) {
+    const id = el('div', 'id'); id.setAttribute('aria-label', 'BGMI ID ' + c.bgmi);
+    [...c.bgmi].forEach((d, i) => { const s = el('span', '', d); s.style.animationDelay = .8 + i * .07 + 's'; id.append(s); });
+    r.append(id);
+  }
+  $('view').replaceChildren(el('div', 'shock'), r, el('div', 'flash'));
+  if (calm.matches || skipping) return;
+  $('stage').classList.remove('shake'); void $('stage').offsetWidth; $('stage').classList.add('shake');
+  burst();
+}
+
+// Lightning strikes and confetti
+let raf = 0;
+function burst() {
+  const cv = $('fx'), g = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = ['#00e5ff', '#ffffff', '#4d7dff', '#ff4fa3'], R = Math.random;
+  const bits = Array.from({ length: 110 }, () => {
+    const a = R() * Math.PI * 2, v = 120 + R() * 380;
+    return { x: W / 2, y: H * .4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 140, s: 4 + R() * 6, r: R() * 6, w: R() * 10 - 5, c: cols[Math.floor(R() * 4)] };
+  });
+  const bolt = () => {
+    const fromLeft = R() < .5, pts = []; let x = fromLeft ? R() * W * .3 : W - R() * W * .3, y = 0;
+    while (y < H) { pts.push([x, y]); y += 14 + R() * 22; x += (R() - .5) * 60; }
+    return pts;
+  };
+  let bolts = [], next = 0, t0 = 0, prev = 0;
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(function frame(now) {
+    t0 ||= now; const t = (now - t0) / 1000, dt = Math.min(.04, prev ? (now - prev) / 1000 : 0); prev = now;
+    g.clearRect(0, 0, W, H);
+    if (t > 2.6) return;
+    if (t < .75) {
+      if (t >= next) { bolts = [bolt(), bolt()]; next = t + .11; }
+      for (const [w, c] of [[9, 'rgba(0,229,255,.22)'], [2.5, '#e6fdff']]) {
+        g.lineWidth = w; g.strokeStyle = c;
+        for (const b of bolts) { g.beginPath(); b.forEach(q => g.lineTo(...q)); g.stroke(); }
+      }
+    }
+    g.globalAlpha = Math.min(1, (2.6 - t) * 1.5);
+    for (const b of bits) {
+      b.vy += 420 * dt; b.vx *= .985; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.w * dt;
+      g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.fillStyle = b.c; g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); g.restore();
+    }
+    g.globalAlpha = 1;
+    raf = requestAnimationFrame(frame);
+  });
+}
+
+/* ---------- Draw ---------- */
+
+function row(w, i) {
+  const { c, showId } = w, li = el('li'), box = el('div'), acts = el('div', 'acts');
+  box.append(el('b', '', c.name), el('p', '', c.text));
+  if (showId) {
+    box.append(el('p', 'bg', 'BGMI ID ' + c.bgmi));
+    const b = el('button', 'link-btn', 'Copy ID'); b.type = 'button'; b.onclick = () => copy(c.bgmi, b); acts.append(b);
+  }
+  if (data.id) {
+    const a = el('a', 'link-btn', 'Open comment'); a.target = '_blank'; a.rel = 'noopener';
+    a.href = 'https://www.youtube.com/watch?v=' + data.id + '&lc=' + encodeURIComponent(c.id); acts.append(a);
+  }
+  const again = el('button', 'link-btn redraw', 'Replace'); again.type = 'button'; again.disabled = busy;
+  again.title = 'Pick someone else for this place'; again.onclick = () => replace(i); acts.append(again);
+  box.append(acts); li.append(el('span', 'n', i + 1), avatar(c), box);
+  return li;
+}
+
+async function show(c, i, total, pool) {
+  $('tag').textContent = 'Winner ' + (i + 1) + ' of ' + total;
+  const showId = $('bgmi').checked && !!c.bgmi;
+  await spin(c, pool);
+  reveal(c, showId);
+  await wait(calm.matches ? 600 : 3200);
+  winners[i] = { c, showId };
+  const li = row(winners[i], i), old = $('list').children[i];
+  old ? old.replaceWith(li) : $('list').append(li);
+  $('results').hidden = false;
+  $('live').textContent = 'Winner ' + (i + 1) + ': ' + c.name;
+}
+
+async function run(picks, start, total, pool) {
+  lock(true); skipping = false; $('skip').hidden = calm.matches;
+  $('stage').scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+  for (let k = 0; k < picks.length; k++) await show(picks[k], start + k, total, pool);
+  $('skip').hidden = true; skipping = false;
+  lock(false); refresh();
+}
+
+function pick() {
+  const { list } = filter(); if (!list.length) return;
+  winners = []; dropped = []; $('list').replaceChildren(); $('results').hidden = true;
+  const picks = draw(list, want());
+  return run(picks, 0, picks.length, list);
+}
+
+function replace(i) {
+  if (busy) return;
+  const out = [...dropped, winners[i].c], uniq = $('unique').checked, byId = $('bgmi').checked;
+  const pool = filter().list.filter(c => !out.some(o => o.authorId === c.authorId || (byId && o.bgmi === c.bgmi)) &&
+    !winners.some(w => w.c.id === c.id || (uniq && w.c.authorId === c.authorId) || (byId && w.c.bgmi === c.bgmi)));
+  if (!pool.length) { say('Nobody is left in the draw to replace this winner.', true); $('msg').scrollIntoView({ block: 'center' }); return; }
+  dropped = out;
+  return run(draw(pool, 1), i, winners.length, pool);
+}
+
+async function copy(text, btn) {
+  const was = btn.dataset.t ||= btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; } catch { btn.textContent = 'Couldn’t copy'; }
+  setTimeout(() => btn.textContent = was, 1500);
+}
+
+/* ---------- Events ---------- */
+
+$('form').addEventListener('submit', e => { e.preventDefault(); if (!busy) data ? pick() : load(); });
+$('url').addEventListener('input', () => { if (data) clear(); say(''); });
+$('reload').onclick = load;
+$('stop').onclick = () => loader?.abort();
+$('skip').onclick = () => { skipping = true; $('skip').hidden = true; wake?.(); };
+$('copy').onclick = () => copy(winners.map((w, i) => (i + 1) + '. ' + w.c.name + (w.showId ? ' | BGMI ID ' + w.c.bgmi : '') + ' | ' + w.c.text.replace(/\s+/g, ' ')).join('\n'), $('copy'));
+const setCount = n => { $('count').value = n; $('count').value = want(); store.set('count', want()); refresh(); };
+$('less').onclick = () => setCount(want() - 1);
+$('more').onclick = () => setCount(want() + 1);
+$('count').addEventListener('input', () => refresh());
+$('count').addEventListener('change', () => setCount(want()));
+for (const id of ['unique', 'bgmi']) {
+  const v = store.get(id); if (v) $(id).checked = v === '1';
+  $(id).addEventListener('change', () => { store.set(id, $(id).checked ? '1' : '0'); refresh(); });
+}
+if (store.get('count')) { $('count').value = store.get('count'); $('count').value = want(); }
+$('key').value = store.get('key') || '';
+$('key').addEventListener('change', () => store.set('key', $('key').value.trim()));
+$('keybox').hidden = !!API_KEY;
+}
+</script>
+</body>
+</html>
