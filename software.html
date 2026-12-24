@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GPay Stream Alerts | FakeBTC Store</title>
-<meta name="description" content="Windows app that shows Google Pay payments as donation alerts on your stream.">
+<title>UPI Stream Alerts | FakeBTC Store</title>
+<meta name="description" content="Windows app that shows UPI payments as donation alerts on your stream.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">
 <!--
   Links and price live in software.json:
@@ -71,8 +71,8 @@ dialog .btn { font: inherit; font-weight: 600; background: var(--accent); border
 <div class="wrapper">
   <nav class="top"><img src="avatar.jpg" alt=""><a href="index.html">Back to FakeBTC Store</a></nav>
   <main>
-    <h1>GPay Stream Alerts</h1>
-    <p class="lead">A Windows app that turns Google Pay payments into donation alerts on your stream, with the viewer's name, amount and message.</p>
+    <h1>UPI Stream Alerts</h1>
+    <p class="lead">A Windows app that turns UPI payments into donation alerts on your stream, with the viewer's name and amount. Works with GPay, PhonePe, Paytm and other UPI apps.</p>
 
     <div class="sample">
       <strong><span class="n">Rahul</span> donated <span class="a">₹101</span></strong>
@@ -80,7 +80,8 @@ dialog .btn { font: inherit; font-weight: 600; background: var(--accent); border
       <small>Example alert</small>
     </div>
 
-    <p class="price"><span id="price">₹499</span> <small>one-time payment, works on 1 PC</small></p>
+    <p class="price"><span id="price">₹50</span> <small>per month, works on 1 PC</small></p>
+    <p class="note">Each payment gives you 1 month. It doesn't renew by itself.</p>
     <div class="buttons">
       <a class="btn main" data-link="buyUrl" data-soon="Buy: coming soon">Buy now</a>
       <a class="btn" data-link="downloadUrl" data-soon="Download: coming soon">Download for Windows</a>
@@ -90,10 +91,10 @@ dialog .btn { font: inherit; font-weight: 600; background: var(--accent); border
 
     <h2>How to get started</h2>
     <ol>
-      <li>Buy the app with an email and mobile number you can remember.</li>
+      <li>Subscribe with an email and mobile number you can remember.</li>
       <li>Choose <b>Get your key</b> and enter the same email and mobile number.</li>
       <li>Download the app, open it and paste in your key.</li>
-      <li>Link your phone to your PC with Microsoft Phone Link, and allow Google Pay notifications.</li>
+      <li>Link your phone to your PC with Microsoft Phone Link, and allow notifications from your payment app and text messages.</li>
       <li>Add the overlay link from the app to OBS as a Browser Source.</li>
     </ol>
 
@@ -101,14 +102,16 @@ dialog .btn { font: inherit; font-weight: 600; background: var(--accent); border
     <ul>
       <li>Shows alerts in OBS with its own overlay, or through your Streamlabs Alert Box.</li>
       <li>Lets you set a minimum amount, so smaller payments stay off stream.</li>
+      <li>Can read your bank's UPI text messages, for payment apps whose notifications don't reach the PC.</li>
       <li>Shows your top donation from the last 2 days.</li>
       <li>Saves every payment it sees to a list on your PC.</li>
     </ul>
 
     <h2>Before you buy</h2>
     <ul>
-      <li>You need a Windows PC and a phone that sends its Google Pay notifications to the PC through Phone Link.</li>
-      <li>The viewer's message shows only when Google Pay includes it in the notification.</li>
+      <li>You need a Windows PC and a phone that sends its notifications to the PC through Phone Link.</li>
+      <li>The viewer's message shows only when the notification includes it. GPay includes it. PhonePe and bank text messages don't.</li>
+      <li>To renew, pay again with the same email and mobile number. The month is added to your key.</li>
       <li>The app reads notifications. It doesn't handle your money or confirm payments.</li>
       <li>It checks your key each time it opens. Without internet, it keeps working for up to 30 days.</li>
     </ul>
@@ -119,7 +122,7 @@ dialog .btn { font: inherit; font-weight: 600; background: var(--accent); border
     <h3>In Chrome</h3>
     <ol>
       <li>Click the <b>download icon</b> at the top right.</li>
-      <li>Click <b>GPayStreamAlerts.exe</b>, or the arrow next to it.</li>
+      <li>Click <b>UPIStreamAlerts.exe</b>, or the arrow next to it.</li>
       <li>If it says <b>This file isn't commonly downloaded</b>, click <b>Download suspicious file</b>. Some versions of Chrome say <b>Keep</b> instead.</li>
     </ol>
     <p class="note">No such choice? Press <b>Ctrl + J</b>, find the file, open its <b>&#8942;</b> menu and choose <b>Keep</b>.</p>
