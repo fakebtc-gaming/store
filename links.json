@@ -28,5 +28,11 @@
     "url": "comment-picker.html",
     "icon": "gift",
     "row": 2
+  },
+  {
+    "name": "Software",
+    "url": "software.html",
+    "icon": "download",
+    "row": 2
   }
 ]

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPay Stream Alerts | FakeBTC Store</title>
+<meta name="description" content="Windows app that shows Google Pay payments as donation alerts on your stream.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">
+<!--
+  Links and price live in software.json:
+    price        price in rupees (keep it the same as Razorpay and PRICE_INR on the license server)
+    buyUrl       your Razorpay payment page
+    downloadUrl  the .exe
+    keyUrl       your license server address followed by /claim
+  A button says "coming soon" until its link is filled in.
+-->
+<style>
+/* Same tokens as index.html */
+:root {
+  --bg: #0c0e14; --bg-card: #141722; --bg-card-hover: #1a1e2e; --fg: #e2e4ea; --fg-dim: #9297aa;
+  --accent: #00e5ff; --accent-dim: #007a8a; --accent-text: #00e5ff; --on-accent: #0c0e14;
+  --border: rgba(255,255,255,.09); --radius: 14px;
+  --font-display: 'Chakra Petch', sans-serif; --font-body: 'Inter', system-ui, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f0f2f5; --bg-card: #fff; --bg-card-hover: #f7f8fa; --fg: #1a1c24; --fg-dim: #5c6070;
+    --accent: #006874; --accent-dim: #006874; --accent-text: #006874; --on-accent: #fff;
+    --border: rgba(0,0,0,.12); color-scheme: light;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.55 var(--font-body); min-height: 100vh; }
+a { color: var(--accent-text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrapper { max-width: 720px; margin: 0 auto; padding: 24px 16px 60px; }
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 36px; font-size: 14px; }
+.top img { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; }
+h1 { font: 700 clamp(30px, 7vw, 42px)/1.1 var(--font-display); margin-bottom: 12px; text-wrap: balance; }
+h2 { font: 600 20px/1.2 var(--font-display); margin: 40px 0 14px; }
+.lead { color: var(--fg-dim); max-width: 56ch; }
+
+.sample { margin: 28px 0; padding: 32px 16px; text-align: center; background: #07090e; color: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
+.sample strong { display: block; font: 700 clamp(20px, 5vw, 28px)/1.25 var(--font-display); }
+.sample .n { color: #ffd54a; } .sample .a { color: #4ade80; }
+.sample span.m { display: block; margin-top: 6px; }
+.sample small { display: block; margin-top: 16px; color: #9297aa; }
+
+.price { font: 700 32px/1 var(--font-display); }
+.price small { font: 500 14px var(--font-body); color: var(--fg-dim); }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 22px; border-radius: 50px; border: 1px solid var(--accent-dim); background: var(--bg-card); color: var(--fg); font-weight: 600; text-decoration: none; }
+.btn[href]:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+.btn.main[href] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.main[href]:hover { filter: brightness(1.1); }
+.btn:not([href]) { border-style: dashed; border-color: var(--border); color: var(--fg-dim); }
+.note { font-size: 14px; color: var(--fg-dim); }
+ol, ul { padding-left: 22px; } li { margin-bottom: 8px; }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--fg-dim); }
+@media (max-width: 480px) { .btn { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <nav class="top"><img src="avatar.jpg" alt=""><a href="index.html">Back to FakeBTC Store</a></nav>
+  <main>
+    <h1>GPay Stream Alerts</h1>
+    <p class="lead">A Windows app that turns Google Pay payments into donation alerts on your stream, with the viewer's name, amount and message.</p>
+
+    <div class="sample">
+      <strong><span class="n">Rahul</span> donated <span class="a">₹101</span></strong>
+      <span class="m">Love the stream!</span>
+      <small>Example alert</small>
+    </div>
+
+    <p class="price"><span id="price">₹499</span> <small>one-time payment, works on 2 PCs</small></p>
+    <div class="buttons">
+      <a class="btn main" data-link="buyUrl" data-soon="Buy: coming soon">Buy now</a>
+      <a class="btn" data-link="downloadUrl" data-soon="Download: coming soon">Download for Windows</a>
+      <a class="btn" data-link="keyUrl" data-soon="License keys: coming soon">Already paid? Get your key</a>
+    </div>
+    <p class="note">The download needs a license key to open.</p>
+
+    <h2>How to get started</h2>
+    <ol>
+      <li>Buy the app and keep your payment ID, which starts with <b>pay_</b>.</li>
+      <li>Choose <b>Get your key</b> and enter the payment ID with your email or phone number.</li>
+      <li>Download the app, open it and paste in your key.</li>
+      <li>Link your phone to your PC with Microsoft Phone Link, and allow Google Pay notifications.</li>
+      <li>Add the overlay link from the app to OBS as a Browser Source.</li>
+    </ol>
+
+    <h2>What it does</h2>
+    <ul>
+      <li>Shows alerts in OBS with its own overlay, or through your Streamlabs Alert Box.</li>
+      <li>Lets you set a minimum amount, so smaller payments stay off stream.</li>
+      <li>Shows your top donation from the last 2 days.</li>
+      <li>Saves every payment it sees to a list on your PC.</li>
+    </ul>
+
+    <h2>Before you buy</h2>
+    <ul>
+      <li>You need a Windows PC and a phone that sends its Google Pay notifications to the PC through Phone Link.</li>
+      <li>The viewer's message shows only when Google Pay includes it in the notification.</li>
+      <li>The app reads notifications. It doesn't handle your money or confirm payments.</li>
+      <li>It needs internet the first time you open it, and at least once every 30 days after that.</li>
+    </ul>
+  </main>
+  <footer>Made by FakeBTC. Not affiliated with Google, Microsoft, OBS or Streamlabs.</footer>
+</div>
+<script>
+function show(data) {
+  if (data.price > 0) document.getElementById('price').textContent = '₹' + data.price;
+  document.querySelectorAll('[data-link]').forEach(function (a) {
+    var url = data[a.dataset.link];
+    if (typeof url === 'string' && url.indexOf('https://') === 0) a.href = url;
+    else a.textContent = a.dataset.soon;
+  });
+}
+fetch('software.json')
+  .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+  .then(show)
+  .catch(function () { show({}); });
+</script>
+</body>
+</html>
