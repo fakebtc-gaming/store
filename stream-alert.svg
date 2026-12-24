@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" font-family="'Segoe UI', Roboto, system-ui, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1626"/><stop offset="1" stop-color="#090b12"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#00e5ff" stop-opacity=".32"/><stop offset="1" stop-color="#00e5ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1d3a"/><stop offset=".62" stop-color="#155e7e"/><stop offset="1" stop-color="#2aa7b5"/></linearGradient>
+    <linearGradient id="phone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12304a"/><stop offset="1" stop-color="#0c1322"/></linearGradient>
+    <clipPath id="screen"><rect x="92" y="102" width="836" height="470" rx="14"/></clipPath>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg)"/>
+  <ellipse cx="560" cy="340" rx="640" ry="420" fill="url(#glow)"/>
+  <!-- monitor -->
+  <path d="M440 590h140l22 82H418z" fill="#1c2232"/><rect x="350" y="664" width="320" height="16" rx="8" fill="#2a3247"/>
+  <rect x="76" y="86" width="868" height="502" rx="26" fill="#1c2232" stroke="#323c55" stroke-width="2"/>
+  <g clip-path="url(#screen)">
+    <rect x="92" y="102" width="836" height="470" fill="url(#sky)"/>
+    <circle cx="826" cy="184" r="42" fill="#ffd54a" opacity=".9"/>
+    <path d="M92 440l120-120 90 84 130-150 150 170 100-82 130 110 116-76v196H92z" fill="#0f3a55"/>
+    <path d="M92 500l150-86 130 70 140-94 170 104 120-58 126 62v74H92z" fill="#0a2438"/>
+    <path d="M92 540h836v40H92z" fill="#071622"/>
+  </g>
+  <rect x="116" y="126" width="98" height="38" rx="8" fill="#e5383b"/><circle cx="136" cy="145" r="6" fill="#fff"/><text x="152" y="152" font-size="21" font-weight="700" fill="#fff">LIVE</text>
+  <!-- alert -->
+  <rect x="190" y="212" width="560" height="196" rx="24" fill="#07090e" fill-opacity=".94" stroke="#00e5ff" stroke-width="3"/>
+  <circle cx="280" cy="310" r="50" fill="#ffd54a"/><circle cx="280" cy="310" r="39" fill="none" stroke="#b98300" stroke-width="4"/>
+  <text x="280" y="329" font-size="54" font-weight="700" fill="#7a5600" text-anchor="middle">₹</text>
+  <text x="356" y="280" font-size="25" fill="#a9b0c4">New donation</text>
+  <text x="356" y="326" font-size="42" font-weight="700" fill="#fff"><tspan fill="#ffd54a">Rahul</tspan> sent <tspan fill="#4ade80">₹101</tspan></text>
+  <text x="356" y="370" font-size="27" fill="#e2e4ea">Love the stream!</text>
+  <!-- phone -->
+  <rect x="850" y="236" width="254" height="462" rx="38" fill="#05070c" stroke="#46526f" stroke-width="3"/>
+  <rect x="863" y="249" width="228" height="436" rx="27" fill="url(#phone)"/><rect x="942" y="262" width="70" height="14" rx="7" fill="#05070c"/>
+  <text x="977" y="352" font-size="54" font-weight="600" fill="#fff" text-anchor="middle">9:41</text>
+  <rect x="875" y="392" width="204" height="112" rx="18" fill="#f3f6fb"/>
+  <circle cx="903" cy="420" r="13" fill="#12a150"/><path d="M897 420l4 5 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="924" y="427" font-size="19" fill="#4d566b">UPI payment</text>
+  <text x="891" y="460" font-size="24" font-weight="700" fill="#10141f">₹101 received</text>
+  <text x="891" y="487" font-size="20" fill="#4d566b">from Rahul</text>
+</svg>
