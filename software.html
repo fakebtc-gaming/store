@@ -58,6 +58,12 @@ h2 { font: 600 20px/1.2 var(--font-display); margin: 40px 0 14px; }
 .note { font-size: 14px; color: var(--fg-dim); }
 ol, ul { padding-left: 22px; } li { margin-bottom: 8px; }
 footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--fg-dim); }
+.link { background: none; border: 0; padding: 4px 0; color: var(--accent-text); font: inherit; text-decoration: underline; cursor: pointer; }
+dialog { margin: auto; width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; padding: 24px; background: var(--bg-card); color: var(--fg); border: 1px solid var(--border); border-radius: var(--radius); }
+dialog::backdrop { background: rgba(0,0,0,.7); }
+dialog h2 { margin: 0 0 8px; font-size: 24px; } dialog h3 { margin: 20px 0 8px; font: 600 16px/1.3 var(--font-body); }
+dialog .stop { margin: 20px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; }
+dialog .btn { font: inherit; font-weight: 600; background: var(--accent); border-color: var(--accent); color: var(--on-accent); cursor: pointer; }
 @media (max-width: 480px) { .btn { width: 100%; } }
 </style>
 </head>
@@ -80,7 +86,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border
       <a class="btn" data-link="downloadUrl" data-soon="Download: coming soon">Download for Windows</a>
       <a class="btn" data-link="keyUrl" data-soon="License keys: coming soon">Already paid? Get your key</a>
     </div>
-    <p class="note">The download needs a license key to open.</p>
+    <p class="note">The download needs a license key to open.<br><button type="button" class="link" id="helpOpen">Chrome or Windows shows a warning?</button></p>
 
     <h2>How to get started</h2>
     <ol>
@@ -107,6 +113,21 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border
       <li>It checks your key each time it opens. Without internet, it keeps working for up to 30 days.</li>
     </ul>
   </main>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">If you see a download warning</h2>
+    <p class="note">Chrome and Windows often warn about apps that are new and don't have a paid security certificate yet. This app doesn't have one.</p>
+    <h3>In Chrome</h3>
+    <ol>
+      <li>Click the <b>download icon</b> at the top right.</li>
+      <li>Click <b>GPayStreamAlerts.exe</b>, or the arrow next to it.</li>
+      <li>Choose <b>Keep</b> or <b>Download anyway</b>. The wording depends on your version of Chrome.</li>
+    </ol>
+    <p class="note">No such choice? Press <b>Ctrl + J</b>, find the file, open its <b>&#8942;</b> menu and choose <b>Keep</b>.</p>
+    <h3>When you open the app</h3>
+    <p>If Windows says <b>Windows protected your PC</b>, click <b>More info</b>, then <b>Run anyway</b>.</p>
+    <p class="stop"><b>Only do this for a file you downloaded from fakebtc.store.</b> If your antivirus names a virus, don't open the file. <a href="index.html">Message FakeBTC</a> first. Never turn your antivirus off.</p>
+    <button type="button" class="btn" id="helpClose">Got it</button>
+  </dialog>
   <footer>Made by FakeBTC. Not affiliated with Google, Microsoft, OBS or Streamlabs.</footer>
 </div>
 <script>
@@ -118,6 +139,15 @@ function show(data) {
     else a.textContent = a.dataset.soon;
   });
 }
+var help = document.getElementById('help');
+function openHelp() { if (help.showModal && !help.open) help.showModal(); }
+document.getElementById('helpOpen').onclick = openHelp;
+document.getElementById('helpClose').onclick = function () { help.close(); };
+help.onclick = function (e) { if (e.target === help) help.close(); }; // click outside
+// The download starts as normal, and the help opens beside it.
+document.querySelector('[data-link="downloadUrl"]').addEventListener('click', function () {
+  if (this.href) setTimeout(openHelp, 300);
+});
 fetch('software.json')
   .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
   .then(show)
