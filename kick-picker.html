@@ -454,11 +454,11 @@ function clear() {
   $('list').replaceChildren(); $('results').hidden = true; $('tag').textContent = '';
   idle('Load a stream and your winners appear here'); refresh();
 }
-function idle(t, list) {
+function idle(t, list, faces = list) { // faces: who may be pictured, the number is always the whole list
   const d = el('div', 'idle', list ? null : t);
   if (list) {
     const f = el('div', 'faces');
-    list.slice(0, 7).forEach((c, i) => { const a = avatar(c); a.style.animationDelay = i * .05 + 's'; f.append(a); });
+    faces.slice(0, 7).forEach((c, i) => { const a = avatar(c); a.style.animationDelay = i * .05 + 's'; f.append(a); });
     d.append(f, el('strong', '', num(list.length)), t);
   }
   $('view').classList.remove('still'); $('view').replaceChildren(d);
@@ -487,7 +487,7 @@ function refresh() {
     else if (note) say(note);
     else if (list.length < n && !$('followers').checked) say('Only ' + list.length + ' in the draw, so everyone in it wins.');
     else say('');
-    if (!winners.length) list.length ? idle(list.length === 1 ? 'entry ready' : 'entries ready', $('followers').checked ? list.filter(c => c.follow?.since) : list) : idle('No entries match');
+    if (!winners.length) list.length ? idle((list.length === 1 ? 'entry ready' : 'entries ready') + ($('followers').checked ? '. Followers are checked when you pick.' : ''), list, $('followers').checked ? list.filter(c => c.follow?.since) : list) : idle('No entries match');
   }
 }
 
