@@ -290,11 +290,13 @@ function videoId(raw) {
 }
 
 // 8 to 14 digits: 55700871439, or grouped as 5123 456 789. Indian phone numbers written with +91, 91 or 0 don't count.
-// A number written right after "ID" or "UID" is chosen over any other number in the comment.
+// A number written right after "ID" or "UID", or on the line below it, is chosen over any other number in the comment.
 function bgmiId(text) {
   const t = text.normalize('NFKC').replace(/\+\s*91[\s-]*\d[\d\s-]*/g, ' ');
+  const label = '(?:bgmi|game|player|u|c)?id(?![a-z])';
+  const before = new RegExp('(?:^|[^a-z])' + label + '[^\\d\\n]{0,12}$|(?:^|\\n)(?:[^\\d\\n]*[^a-z\\d\\n])?' + label + '[^a-z\\d\\n]*\\n\\s*$', 'i');
   const find = (re) => [...t.matchAll(re)].map(m => ({ d: m[0].replace(/\D/g, ''),
-    named: /(?:^|[^a-z])(?:bgmi|game|player|u|c)?id(?![a-z])[^\d\n]{0,12}$/i.test(t.slice(0, m.index)) }))
+    named: before.test(t.slice(0, m.index)) }))
     .filter(n => n.d.length >= 8 && n.d.length <= 14 && !/^0|^91[6-9]\d{9}$/.test(n.d));
   const solid = find(/\d+/g);
   // Without "ID" in front, spaced numbers could be prices or years, so they must look like an ID.
