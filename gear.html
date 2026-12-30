@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gear | FakeBTC Store</title>
+<meta name="description" content="Gaming and streaming gear recommended by FakeBTC.">
+<link rel="icon" href="avatar.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<!-- To add gear, open products.json and copy an entry. -->
+<style>
+/* Same tokens as index.html */
+:root {
+  --bg: #0c0e14; --bg-card: #141722; --bg-card-hover: #1a1e2e; --fg: #e2e4ea; --fg-dim: #9297aa;
+  --accent: #00e5ff; --accent-dim: #007a8a; --accent-text: #00e5ff; --on-accent: #0c0e14;
+  --border: rgba(255,255,255,.09); --radius: 14px;
+  --font-display: 'Manrope', sans-serif; --font-body: 'Inter', system-ui, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f0f2f5; --bg-card: #fff; --bg-card-hover: #f7f8fa; --fg: #1a1c24; --fg-dim: #5c6070;
+    --accent: #006874; --accent-dim: #006874; --accent-text: #006874; --on-accent: #fff;
+    --border: rgba(0,0,0,.12); color-scheme: light;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.55 var(--font-body); min-height: 100vh; }
+a { color: var(--accent-text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrapper { max-width: 1080px; margin: 0 auto; padding: 44px 20px 64px; }
+h1 { font: 700 clamp(30px, 7vw, 42px)/1.1 var(--font-display); margin-bottom: 24px; }
+main > p { color: var(--fg-dim); max-width: 60ch; }
+.gear { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; margin-top: 24px; }
+.gear a { display: grid; grid-template-columns: 132px 1fr; gap: 18px; align-items: center; padding: 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); color: var(--fg); text-decoration: none; transition: border-color .15s; }
+.gear .pic { background: #fff; border-radius: 10px; aspect-ratio: 1; display: grid; place-items: center; padding: 10px; overflow: hidden; }
+.gear .pic img { width: 100%; height: 100%; object-fit: contain; }
+.gear h3 { font-family: var(--font-display); line-height: 1.25; font-size: 17px; }
+.gear p { color: var(--fg-dim); font-size: 14px; line-height: 1.5; margin: 6px 0 8px; }
+.gear strong { color: var(--accent-text); font-size: 14px; font-weight: 600; }
+.gear a:hover { border-color: var(--accent); }
+@media (max-width: 480px) { .gear a { grid-template-columns: 96px 1fr; gap: 14px; } }
+</style>
+<link rel="stylesheet" href="site.css?v=2">
+</head>
+<body>
+<div class="site-nav"><div>
+  <a class="brand" href="index.html"><img src="avatar.jpg" alt="" width="36" height="36">FakeBTC Store</a>
+  <a class="to" href="stream-alert.html">Stream Alert</a>
+  <a class="to" href="comment-picker.html">Comment Picker</a>
+  <a class="watch" id="watch" href="https://kick.com/fakebtc" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.2 2.4h5.4v5.4h2.7V5.1h2.7V2.4h5.4v2.7h-2.7v2.7h-2.7v2.7h2.7v2.7h2.7v2.7h-5.4v-2.7H9.3v2.7H6.6v5.4H1.2z"/></svg>Watch on Kick</a>
+</div></div>
+<div class="wrapper">
+  <main>
+    <h1 class="rise">Recommended gear</h1>
+    <p>Gaming and streaming gear, sold by Amazon and not by this store.</p>
+    <div class="gear rise d1" id="products"></div>
+    <p style="margin-top:24px;font-size:14px">These are affiliate links. As an Amazon Associate I earn from qualifying purchases.</p>
+  </main>
+</div>
+<footer class="site-foot"><div>
+  <p>&copy; 2026 FakeBTC</p>
+  <nav aria-label="Footer">
+    <a href="stream-alert.html">Stream Alert</a><a href="comment-picker.html">Comment Picker</a><a href="key.html">Find my key</a><a href="gear.html">Gear</a>
+  </nav>
+</div></footer>
+<script>
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+fetch('products.json').then(r => r.json()).then(list => {
+  document.getElementById('products').replaceChildren(...list.map(p => {
+    const a = el('a'), pic = el('div', 'pic'), img = el('img'), info = el('div');
+    a.href = p.link; a.target = '_blank'; a.rel = 'noopener sponsored';
+    img.alt = ''; img.onerror = () => img.remove(); img.src = p.image;
+    pic.append(img);
+    info.append(el('h3', '', p.name), el('p', '', p.description), el('strong', '', 'View on Amazon'));
+    a.append(pic, info);
+    return a;
+  }));
+}).catch(() => { document.getElementById('products').textContent = 'The list could not load. Refresh the page to try again.'; });
+</script>
+</body>
+</html>
