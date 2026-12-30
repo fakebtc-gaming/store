@@ -89,6 +89,13 @@ input:focus { border-color: var(--accent); }
 .hint { margin-top: 8px; font-size: 13px; color: var(--fg-dim); }
 @media (max-width: 520px) { .more { grid-template-columns: 1fr 1fr; } .more > :first-child { grid-column: 1 / -1; } }
 
+.bar { flex-wrap: wrap; }
+.reveal .fol { font-size: 14px; color: #8fe9f7; margin-top: 8px; }
+.reveal .fol.no, .win .fol.no { color: #ffb4a8; }
+.win .fol { font-size: 14px; color: var(--fg-dim); }
+.win .fol.no { color: var(--danger); }
+@media (max-width: 660px) { #main { grid-column: 1 / -1; } }
+
 /* Stage */
 .stage { position: relative; height: 440px; overflow: hidden; padding: 0; color: #e8f6ff; border-color: var(--accent-dim);
   background: radial-gradient(80% 90% at 50% 0, #12264a 0, #0a1326 55%, #070c18 100%); }
@@ -225,6 +232,7 @@ input:focus { border-color: var(--accent); }
     <div class="bar">
       <label class="opt" title="Only one message per person counts"><input type="checkbox" id="unique" role="switch" checked>One per person</label>
       <label class="opt" title="Only messages with a BGMI ID (8 to 14 digits), and each ID can win once"><input type="checkbox" id="bgmi" role="switch" checked>Get BGMI ID</label>
+      <label class="opt" title="Winners must follow the channel right now"><input type="checkbox" id="followers" role="switch">Followers only</label>
       <div class="step">
         <label for="count">Winners</label>
         <button type="button" id="less" aria-label="One fewer winner">&minus;</button>
@@ -285,7 +293,7 @@ const num = n => n.toLocaleString('en-IN');
 let data = null;      // { title, sub, thumb, comments, hostId }
 let winners = [];
 let dropped = [];     // winners who were replaced
-let busy = false, loader = null;
+let busy = false, loader = null, note = '';
 
 /* ---------- Rules ---------- */
 
@@ -361,12 +369,13 @@ function draw(pool, n) {
 
 /* ---------- Loading ---------- */
 
-async function api(path, signal) {
+async function api(path, signal, missing) {
   for (let tries = 0; ; tries++) {
     let r = null;
     try { r = await fetch(API + path, { signal, credentials: 'omit', headers: { Accept: 'application/json' } }); }
     catch (e) { if (e.name === 'AbortError') throw e; }
     if (r?.ok) return r.json();
+    if (r?.status === 404 && missing !== undefined) return missing;
     if (r?.status === 404) throw new Error('Kick can’t find this channel. Check the link.');
     if (tries >= 3) throw new Error(r?.status === 429 ? 'Kick is asking us to slow down. Wait a minute and load again.' : 'Couldn’t load from Kick. Check your connection and try again.');
     await new Promise(done => setTimeout(done, 1000 * 2 ** tries)); // Kick is busy: wait 1, 2, then 4 seconds
@@ -416,7 +425,7 @@ async function load() {
       }
       done[i] = 1;
     })).catch(e => { stop.abort(); throw e; });
-    found = { title: v.session_title || 'Kick stream', thumb: v.thumbnail?.src || v.thumbnail?.url || '', hostId: ch.user_id,
+    found = { name: ch.slug, who: ch.user?.username, title: v.session_title || 'Kick stream', thumb: v.thumbnail?.src || v.thumbnail?.url || '', hostId: ch.user_id,
       sub: ch.user?.username + (v.is_live ? ', live now' : '') + ', chat from ' + clock((a - began) / 1000) + ' to ' + clock((b - began) / 1000) };
   } catch (e) {
     stopped = e.name === 'AbortError';
@@ -437,11 +446,11 @@ async function load() {
 function say(t, err) { $('msg').textContent = t; $('msg').hidden = !t; $('msg').classList.toggle('err', !!err); }
 function lock(on) {
   busy = on;
-  for (const id of ['url', 'word', 'from', 'to', 'unique', 'bgmi', 'count', 'less', 'more', 'main', 'reload']) $(id).disabled = on;
+  for (const id of ['url', 'word', 'from', 'to', 'unique', 'bgmi', 'followers', 'count', 'less', 'more', 'main', 'reload']) $(id).disabled = on;
   document.querySelectorAll('.redraw').forEach(b => b.disabled = on);
 }
 function clear() {
-  data = null; winners = []; dropped = []; showAll = false; nextBtn();
+  data = null; note = ''; winners = []; dropped = []; showAll = false; nextBtn();
   $('list').replaceChildren(); $('results').hidden = true; $('tag').textContent = '';
   idle('Load a stream and your winners appear here'); refresh();
 }
@@ -475,9 +484,10 @@ function refresh() {
   if (!busy) {
     $('main').disabled = !list.length;
     if (!list.length) say('No messages match these rules. Change the word or turn a rule off to widen the draw.', true);
-    else if (list.length < n) say('Only ' + list.length + ' in the draw, so everyone in it wins.');
+    else if (note) say(note);
+    else if (list.length < n && !$('followers').checked) say('Only ' + list.length + ' in the draw, so everyone in it wins.');
     else say('');
-    if (!winners.length) list.length ? idle(list.length === 1 ? 'entry ready' : 'entries ready', list) : idle('No entries match');
+    if (!winners.length) list.length ? idle(list.length === 1 ? 'entry ready' : 'entries ready', $('followers').checked ? list.filter(c => c.follow?.since) : list) : idle('No entries match');
   }
 }
 
@@ -549,6 +559,7 @@ async function reveal(c, showId) {
       }, 60);
     }
   }
+  body.append(followLine(c));
   card.append(medal, body);
   $('view').classList.toggle('still', still);
   if (still) { $('view').replaceChildren(card); return; }
@@ -620,6 +631,7 @@ function row(w, i) {
     box.append(el('p', 'bg', 'BGMI ID ' + c.bgmi));
     const b = el('button', 'link-btn', 'Copy ID'); b.type = 'button'; b.onclick = () => copy(c.bgmi, b); acts.append(b);
   }
+  box.append(followLine(c));
   if (c.slug) {
     const a = el('a', 'link-btn', 'Open profile'); a.target = '_blank'; a.rel = 'noopener';
     a.href = 'https://kick.com/' + encodeURIComponent(c.slug); acts.append(a);
@@ -670,21 +682,77 @@ async function run(picks, start, total, pool) {
   nextBtn();
 }
 
-function pick() {
-  const { list } = filter(); if (!list.length) return;
-  winners = []; dropped = []; $('list').replaceChildren(); $('results').hidden = true;
-  const picks = draw(list, want());
-  return run(picks, 0, picks.length, list);
+/* ---------- Followers ---------- */
+
+async function checkFollow(c, signal) { // what Kick shows on a viewer's card in this channel
+  const known = data.follows ||= new Map();
+  if (!known.has(c.authorId)) {
+    const u = await api(encodeURIComponent(data.name) + '/users/' + encodeURIComponent(c.name), signal, null);
+    known.set(c.authorId, u ? { since: u.following_since || null, months: u.subscribed_for || 0 } : { gone: true });
+  }
+  return c.follow = known.get(c.authorId);
+}
+function followText(c) {
+  if (!c.follow) return 'Couldn’t check if they follow';
+  if (c.follow.gone) return 'Kick can’t find this account now';
+  const m = c.follow.months;
+  return (c.follow.since ? 'Following since ' + new Date(c.follow.since).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not following')
+    + (m ? ', subscribed ' + m + (m === 1 ? ' month' : ' months') : '');
+}
+const followLine = c => el('p', 'fol' + (c.follow && !c.follow.since ? ' no' : ''), followText(c));
+
+// Returns { picks, names }: the winners, and the names that may scroll past in the animation. With Followers
+// only on, the pool is checked in random order and the first n followers win, so everyone who follows has the
+// same chance and nobody else is ever shown. A few more are checked just to fill the animation.
+// Returns null if it was stopped or Kick couldn't be asked.
+async function choose(pool, n) {
+  const only = $('followers').checked, order = draw(pool, only ? pool.length : n), found = [], out = new Set(), checked = new Set();
+  let passed = 0, extra = 0;
+  const stop = loader = new AbortController();
+  lock(true); $('stop').textContent = 'Stop checking'; $('stop').hidden = false; say(only ? 'Checking who follows…' : 'Checking the winners…');
+  try {
+    if (!only) await Promise.all(order.map(c => checkFollow(c, stop.signal).catch(e => { if (e.name === 'AbortError') throw e; })));
+    else for (let i = 0; i < order.length && (found.length < n || (found.length < n + 20 && extra < 40)); i += 5) {
+      const some = order.slice(i, i + 5), enough = found.length >= n;
+      try { await Promise.all(some.map(c => checkFollow(c, stop.signal))); }
+      catch (e) { if (enough && e.name !== 'AbortError') break; throw e; }
+      if (enough) extra += some.length;
+      for (const c of some) {
+        if (c.follow.since) found.push(c);
+        else if (found.length < n) out.add(c.authorId);
+        checked.add(c.authorId);
+      }
+      say('Checking who follows… ' + num(checked.size) + ' checked');
+    }
+    passed = out.size;
+    note = !only ? '' : (found.length < n ? 'Only ' + found.length + ' in the draw ' + (found.length === 1 ? 'follows ' : 'follow ') + data.who + '. ' : '')
+      + (passed ? 'Passed over ' + num(passed) + (passed === 1 ? ' person who doesn’t' : ' people who don’t') + ' follow.' : '');
+  } catch (e) {
+    say(e.name === 'AbortError' ? 'Checking stopped. Nobody was picked.' : 'Couldn’t check who follows, so nobody was picked. Try again, or turn off Followers only.', true);
+    return null;
+  } finally { loader = null; $('stop').hidden = true; $('stop').textContent = 'Stop loading'; lock(false); }
+  return only ? { picks: found.slice(0, n), names: found } : { picks: order, names: pool };
 }
 
-function replace(i) {
+async function pick() {
+  const { list } = filter(); if (!list.length) return;
+  const got = await choose(list, want());
+  if (!got) return;
+  const { picks, names } = got;
+  if (!picks.length) { note = ''; say('Nobody in the draw follows ' + data.who + '.', true); return; }
+  winners = []; dropped = []; $('list').replaceChildren(); $('results').hidden = true;
+  return run(picks, 0, picks.length, names);
+}
+
+async function replace(i) {
   if (busy) return;
   const out = [...dropped, winners[i].c], uniq = $('unique').checked, byId = $('bgmi').checked;
   const pool = filter().list.filter(c => !out.some(o => o.authorId === c.authorId || (byId && o.bgmi === c.bgmi)) &&
     !winners.some(w => w.c.id === c.id || (uniq && w.c.authorId === c.authorId) || (byId && w.c.bgmi === c.bgmi)));
-  if (!pool.length) { say('Nobody is left in the draw to replace this winner.', true); $('msg').scrollIntoView({ block: 'center' }); return; }
+  const got = pool.length ? await choose(pool, 1) : { picks: [] };
+  if (!got?.picks.length) { if (got) { note = ''; say('Nobody is left in the draw to replace this winner.', true); } $('msg').scrollIntoView({ block: 'center' }); return; }
   dropped = out;
-  return run(draw(pool, 1), i, winners.length, pool);
+  return run(got.picks, i, winners.length, got.names);
 }
 
 async function copy(text, btn) {
@@ -697,7 +765,7 @@ async function copy(text, btn) {
 
 $('form').addEventListener('submit', e => { e.preventDefault(); if (!busy) data ? pick() : load(); });
 for (const id of ['url', 'from', 'to']) $(id).addEventListener('input', () => { if (data) clear(); say(''); });
-$('word').addEventListener('input', () => { store.set('word', $('word').value); refresh(); });
+$('word').addEventListener('input', () => { store.set('word', $('word').value); note = ''; refresh(); });
 if (store.get('word')) $('word').value = store.get('word');
 $('reload').onclick = load;
 $('stop').onclick = () => loader?.abort();
@@ -706,15 +774,15 @@ $('auto').checked = store.get('auto') !== '0';
 $('auto').addEventListener('change', () => { store.set('auto', $('auto').checked ? '1' : '0'); if ($('auto').checked && go) go(); nextBtn(); });
 nextBtn();
 $('skip').onclick = () => { skipping = true; $('skip').hidden = true; wake?.(); };
-$('copy').onclick = () => copy(winners.map((w, i) => (i + 1) + '. ' + w.c.name + (w.showId ? ' | BGMI ID ' + w.c.bgmi : '') + ' | ' + w.c.text.replace(/\s+/g, ' ')).join('\n'), $('copy'));
-const setCount = n => { $('count').value = n; $('count').value = want(); store.set('count', want()); refresh(); };
+$('copy').onclick = () => copy(winners.map((w, i) => (i + 1) + '. ' + w.c.name + (w.showId ? ' | BGMI ID ' + w.c.bgmi : '') + ' | ' + followText(w.c) + ' | ' + w.c.text.replace(/\s+/g, ' ')).join('\n'), $('copy'));
+const setCount = n => { $('count').value = n; $('count').value = want(); store.set('count', want()); note = ''; refresh(); };
 $('less').onclick = () => setCount(want() - 1);
 $('more').onclick = () => setCount(want() + 1);
 $('count').addEventListener('input', () => refresh());
 $('count').addEventListener('change', () => setCount(want()));
-for (const id of ['unique', 'bgmi']) {
+for (const id of ['unique', 'bgmi', 'followers']) {
   const v = store.get(id); if (v) $(id).checked = v === '1';
-  $(id).addEventListener('change', () => { store.set(id, $(id).checked ? '1' : '0'); refresh(); });
+  $(id).addEventListener('change', () => { store.set(id, $(id).checked ? '1' : '0'); note = ''; refresh(); });
 }
 if (store.get('count')) { $('count').value = store.get('count'); $('count').value = want(); }
 }
