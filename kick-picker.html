@@ -3,9 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FakeBTC Kick Chat Picker</title>
-<meta name="robots" content="noindex">
-<meta name="description" content="Pick random giveaway winners from a Kick chat.">
+<title>FakeBTC Kick Picker</title>
+<meta name="description" content="Pick random giveaway winners from the chat of a Kick stream.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Same tokens as index.html */
@@ -85,18 +84,10 @@ input:focus { border-color: var(--accent); }
 .counts div:last-child i { background: var(--accent); }
 .counts output { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* How viewers enter */
-.how { border: 0; }
-.how legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
-.how .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.seg { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; font-weight: 500; text-align: center; cursor: pointer; }
-.seg:hover { background: var(--bg-card-hover); }
-.seg:has(:checked) { border-color: var(--accent); background: var(--bg-card-hover); font-weight: 600; }
-.seg:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg:has(:disabled) { cursor: not-allowed; opacity: .5; }
-#wordBox { margin-top: 12px; }
-.video .live { color: var(--accent-text); font-weight: 600; }
+.more { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+.more input { height: 44px; }
+.hint { margin-top: 8px; font-size: 13px; color: var(--fg-dim); }
+@media (max-width: 520px) { .more { grid-template-columns: 1fr 1fr; } .more > :first-child { grid-column: 1 / -1; } }
 
 /* Stage */
 .stage { position: relative; height: 440px; overflow: hidden; padding: 0; color: #e8f6ff; border-color: var(--accent-dim);
@@ -208,7 +199,6 @@ input:focus { border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-@media (max-width: 640px) { #main { grid-column: 1 / -1; } .step label { margin-right: 4px; } }
 </style>
 </head>
 <body>
@@ -221,46 +211,44 @@ input:focus { border-color: var(--accent); }
     </div>
   </header>
 
-  <form class="panel" id="login">
-    <label class="lbl" for="pass">Picker password</label>
-    <input type="password" id="pass" autocomplete="current-password" required>
-    <div class="bar"><button class="main-btn" id="unlock">Unlock</button></div>
-    <p class="msg" id="loginMsg" role="alert" hidden></p>
-  </form>
+  <form class="panel" id="form" novalidate>
+    <label class="lbl" for="url">Kick stream link</label>
+    <input type="url" id="url" placeholder="https://kick.com/name/videos/..." autocomplete="off">
 
-  <form class="panel" id="form" novalidate hidden>
-    <fieldset class="how">
-      <legend>How viewers enter</legend>
-      <div class="pair">
-        <label class="seg"><input type="radio" name="mode" id="byWord" checked>Type a word</label>
-        <label class="seg"><input type="radio" name="mode" id="byId">Send a BGMI ID</label>
-      </div>
-    </fieldset>
-    <div id="wordBox"><label class="lbl" for="word">Word to type in chat</label>
-      <input type="text" id="word" value="!join" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="more">
+      <div><label class="lbl" for="word">Must contain a word (optional)</label><input type="text" id="word" placeholder="!join" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div><label class="lbl" for="from">From</label><input type="text" id="from" placeholder="Start" maxlength="8" autocomplete="off" aria-describedby="hint"></div>
+      <div><label class="lbl" for="to">To</label><input type="text" id="to" placeholder="End" maxlength="8" autocomplete="off" aria-describedby="hint"></div>
+    </div>
+    <p class="hint" id="hint">From and To are times in the stream, such as 1:20:00. Leave them empty for the whole stream.</p>
 
     <div class="bar">
-      <label class="opt" title="Only viewers with a subscriber badge on your channel"><input type="checkbox" id="subs" role="switch">Subscribers only</label>
+      <label class="opt" title="Only one message per person counts"><input type="checkbox" id="unique" role="switch" checked>One per person</label>
+      <label class="opt" title="Only messages with a BGMI ID (8 to 14 digits), and each ID can win once"><input type="checkbox" id="bgmi" role="switch" checked>Get BGMI ID</label>
       <div class="step">
         <label for="count">Winners</label>
         <button type="button" id="less" aria-label="One fewer winner">&minus;</button>
         <input type="number" id="count" min="1" max="100" value="3" inputmode="numeric" aria-label="Number of winners">
         <button type="button" id="more" aria-label="One more winner">+</button>
       </div>
-      <button class="main-btn" id="main" type="submit">Start entries</button>
+      <button class="main-btn" id="main" type="submit">Load chat</button>
     </div>
-    <div class="under"><button type="button" class="link-btn" id="again" hidden>Start a new giveaway</button></div>
+    <div class="under">
+      <button type="button" class="link-btn" id="reload" hidden>Reload chat</button>
+      <button type="button" class="link-btn" id="stop" hidden>Stop loading</button>
+    </div>
     <p class="msg" id="msg" role="status" hidden></p>
+
   </form>
 
-  <section class="panel" id="info" hidden aria-label="Entries">
-    <div class="video"><div><b id="vtitle"></b><span id="vsub"></span></div></div>
+  <section class="panel" id="info" hidden aria-label="Loaded chat">
+    <div class="video"><img id="thumb" alt="" onerror="this.hidden = true"><div><b id="vtitle"></b><span id="vsub"></span></div></div>
     <div class="counts" id="counts"></div>
   </section>
 
   <section class="panel stage" id="stage" aria-label="Winner draw">
     <canvas id="sky"></canvas>
-    <div id="view"><div class="idle">Unlock the picker to start</div></div>
+    <div id="view"><div class="idle">Load a stream and your winners appear here</div></div>
     <canvas id="fx"></canvas>
     <span class="tag" id="tag"></span>
     <button type="button" class="link-btn skip" id="skip" hidden>Skip animation</button>
@@ -279,7 +267,11 @@ input:focus { border-color: var(--accent); }
 
 <script>
 {
-const API = 'https://kick-picker.gpay-license-server.workers.dev/api/';
+/* Kick's website uses these addresses for its own chat replay. They aren't in Kick's official
+   developer guide, so if this page stops loading chat, look here first. */
+const API = 'https://kick.com/api/v2/channels/';
+const MOST = 100000; // messages in one draw
+const BOTS = new Set(['botrix', 'kickbot', 'streamelements', 'streamlabs', 'nightbot', 'fossabot', 'moobot']);
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -290,26 +282,67 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const num = n => n.toLocaleString('en-IN');
 
-let data = null;      // { round, open, mode, word, channel, closesAt, comments }
+let data = null;      // { title, sub, thumb, comments, hostId }
 let winners = [];
 let dropped = [];     // winners who were replaced
-let busy = false, pass = '', timer = null, drawn = -1;
+let busy = false, loader = null;
 
 /* ---------- Rules ---------- */
 
-// The server already keeps one entry per person and only messages that fit the rule.
-function firstPer(list, key) { // keeps the earliest message for each key
+function kickLink(raw) { // kick.com/name/videos/id for a past stream, kick.com/name for one that is live
+  let u;
+  try { u = new URL(/^https?:\/\//i.test(raw.trim()) ? raw.trim() : 'https://' + raw.trim()); } catch { return null; }
+  if (!/^(www\.|m\.)?kick\.com$/.test(u.hostname)) return null;
+  const [name, kind, id] = u.pathname.split('/').filter(Boolean);
+  if (!/^[\w-]{1,40}$/.test(name || '') || name === 'video') return null;
+  if (!kind || kind === 'videos' && !id) return { name };
+  return kind === 'videos' && /^[\da-f-]{36}$/i.test(id) ? { name, id: id.toLowerCase() } : null;
+}
+function seconds(text) { // 1:20:00, 80:00 or empty; null if it isn't a time
+  if (!text.trim()) return -1;
+  const m = text.trim().match(/^(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)$/);
+  return m && !(m[1] && +m[2] > 59) ? (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] : null;
+}
+const clock = s => Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(Math.floor(s) % 60).padStart(2, '0');
+
+// 8 to 14 digits: 55700871439, or grouped as 5123 456 789. Indian phone numbers written with +91, 91 or 0 don't count.
+// A number written right after "ID" or "UID", or on the line below it, is chosen over any other number in the comment.
+function bgmiId(text) {
+  const t = text.normalize('NFKC').replace(/\+\s*91[\s-]*\d[\d\s-]*/g, ' ');
+  const label = '(?:bgmi|game|player|u|c)?id(?![a-z])';
+  const before = new RegExp('(?:^|[^a-z])' + label + '[^\\d\\n]{0,12}$|(?:^|\\n)(?:[^\\d\\n]*[^a-z\\d\\n])?' + label + '[^a-z\\d\\n]*\\n\\s*$', 'i');
+  const find = (re) => [...t.matchAll(re)].map(m => ({ d: m[0].replace(/\D/g, ''),
+    named: before.test(t.slice(0, m.index)) }))
+    .filter(n => n.d.length >= 8 && n.d.length <= 14 && !/^0|^91[6-9]\d{9}$/.test(n.d));
+  const solid = find(/\d+/g);
+  // Without "ID" in front, spaced numbers could be prices or years, so they must look like an ID.
+  const spaced = find(/\d{3,}(?:[ -]\d{3,})+/g).filter(n => n.named || n.d[0] === '5' || n.d.length === 10);
+  const best = solid.find(n => n.named) || spaced.find(n => n.named) || solid[0] || spaced[0];
+  return best ? best.d : null;
+}
+
+// The BGMI rule runs first, so someone who adds their ID in a second comment still gets their one entry.
+function firstPer(list, key) { // keeps the earliest comment for each key
   const seen = new Map();
-  for (const c of list) if (!seen.has(key(c))) seen.set(key(c), c);
+  for (const c of list) { const o = seen.get(key(c)); if (!o || c.at < o.at) seen.set(key(c), c); }
   return [...seen.values()];
 }
 function filter() {
   const steps = [];
   let list = data.comments;
-  steps.push(['People entered', list.length]);
-  // Several accounts sending the same BGMI ID share one entry, so an ID can't win twice.
-  if ($('subs').checked) { list = list.filter(c => c.sub); steps.push(['Subscribers', list.length]); }
-  if (data.mode === 'bgmi') { list = firstPer(list, c => c.bgmi); steps.push(['One per BGMI ID', list.length]); }
+  steps.push(['Messages loaded', list.length]);
+  const kept = list.filter(c => c.authorId !== data.hostId && !c.bot);
+  if (kept.length !== list.length) steps.push(['Without streamer and bots', kept.length]);
+  list = kept;
+  const word = $('word').value.trim().toLowerCase();
+  if (word) { // a whole word, so !join doesn't match !joined
+    list = list.filter(c => (' ' + c.text.toLowerCase().replace(/\s+/g, ' ') + ' ').includes(' ' + word.replace(/\s+/g, ' ') + ' '));
+    steps.push(['With your word', list.length]);
+  }
+  if ($('bgmi').checked) { list = list.filter(c => c.bgmi); steps.push(['With a BGMI ID', list.length]); }
+  if ($('unique').checked) { list = firstPer(list, c => c.authorId); steps.push(['One per person', list.length]); }
+  // Several accounts posting the same BGMI ID share one entry, so an ID can't win twice.
+  if ($('bgmi').checked) { list = firstPer(list, c => c.bgmi); steps.push(['One per BGMI ID', list.length]); }
   steps.push(['In the draw', list.length]);
   return { list, steps };
 }
@@ -326,62 +359,77 @@ function draw(pool, n) {
   return a.slice(0, n);
 }
 
-/* ---------- Server ---------- */
+/* ---------- Loading ---------- */
 
-async function ask(action, body = {}) {
-  let r;
-  const last = data?.comments.at(-1);
+async function api(path, signal) {
+  for (let tries = 0; ; tries++) {
+    let r = null;
+    try { r = await fetch(API + path, { signal, credentials: 'omit', headers: { Accept: 'application/json' } }); }
+    catch (e) { if (e.name === 'AbortError') throw e; }
+    if (r?.ok) return r.json();
+    if (r?.status === 404) throw new Error('Kick can’t find this channel. Check the link.');
+    if (tries >= 3) throw new Error(r?.status === 429 ? 'Kick is asking us to slow down. Wait a minute and load again.' : 'Couldn’t load from Kick. Check your connection and try again.');
+    await new Promise(done => setTimeout(done, 1000 * 2 ** tries)); // Kick is busy: wait 1, 2, then 4 seconds
+    if (signal.aborted) throw new DOMException('Stopped', 'AbortError');
+  }
+}
+
+const utc = t => Date.parse(t.replace(' ', 'T') + (/Z|[+-]\d\d:/.test(t) ? '' : 'Z'));
+const toComment = m => {
+  const text = (m.content || '').replace(/\[emote:\d+:([^\]]*)\]/g, '$1').trim(); // an emote's number is not an ID
+  return { id: m.id, name: m.sender?.username || 'Unknown user', slug: m.sender?.slug, authorId: m.user_id ?? m.sender?.id, text, at: m.created_at, bgmi: bgmiId(text),
+    bot: BOTS.has((m.sender?.slug || '').toLowerCase()) };
+};
+
+async function load() {
+  const link = kickLink($('url').value), from = seconds($('from').value), to = seconds($('to').value);
+  if (!link) { say('Paste the link of a past stream, such as kick.com/name/videos/…, or a channel that is live now, such as kick.com/name.', true); $('url').focus(); return; }
+  if (from === null || to === null) { say('Write times like 1:20:00 or 45:30.', true); $(from === null ? 'from' : 'to').focus(); return; }
+  clear();
+  const stop = loader = new AbortController();
+  const seen = new Map();
+  let found = null, stopped = false;
+  lock(true); $('stop').hidden = false; say('Finding the stream…');
   try {
-    r = await fetch(API + action, { method: 'POST', headers: { Authorization: 'Bearer ' + pass, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ round: data?.round, after: last?.id, ...body }) });
-  } catch { throw new Error('Couldn’t reach the server. Check your connection and try again.'); }
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || 'The server returned an error. Try again.'), { status: r.status });
-  if (data?.round !== j.round) { reset(); data = { comments: [] }; }
-  const { entries, more, ...now } = j;
-  Object.assign(data, now);
-  const have = data.comments.at(-1)?.id || 0;
-  data.comments.push(...entries.filter(e => e.id > have).map(e => ({ id: e.id, name: e.name, authorId: e.user_id, slug: e.slug, pic: e.pic, text: e.text, bgmi: e.bgmi, sub: !!e.sub })));
-  if (more) await ask('state');
-}
-
-function poll() { // while entries are open, ask for new ones every few seconds
-  clearTimeout(timer);
-  if (!data?.open) return;
-  timer = setTimeout(async () => {
-    try { await ask('state'); refresh(); }
-    catch (e) { if (e.status === 401) return signOut(e.message); if (!busy) say('Connection lost. Trying again…', true); }
-    if (!busy) poll();
-  }, 2500);
-}
-
-async function act(action, body, text) {
-  clearTimeout(timer); lock(true); say(text);
-  let err = null;
-  try { await ask(action, body); } catch (e) { err = e; }
-  lock(false);
-  if (err?.status === 401) return signOut(err.message);
-  refresh(); if (err) say(err.message, true);
-  poll();
-}
-const start = () => act('start', { mode: $('byId').checked ? 'bgmi' : 'word', word: $('word').value }, 'Connecting to your Kick chat…');
-const stop = () => act('stop', {}, 'Closing entries…');
-
-function signOut(text) {
-  clearTimeout(timer); pass = ''; try { sessionStorage.removeItem('kick.pass'); } catch {}
-  data = null; reset(); $('form').hidden = $('info').hidden = true; $('login').hidden = false; idle('Unlock the picker to start');
-  $('loginMsg').textContent = text; $('loginMsg').hidden = !text;
-}
-async function signIn(p) {
-  pass = p; $('unlock').disabled = true; $('loginMsg').hidden = true;
-  try {
-    await ask('state');
-    try { sessionStorage.setItem('kick.pass', p); } catch {} // forgotten when this tab closes
-    $('login').hidden = true; $('form').hidden = false; $('pass').value = '';
-    if (data.open || data.comments.length) { $(data.mode === 'bgmi' ? 'byId' : 'byWord').checked = true; if (data.mode === 'word') $('word').value = data.word; }
-    refresh(); poll();
-  } catch (e) { signOut(e.message); }
-  $('unlock').disabled = false;
+    const ch = await api(encodeURIComponent(link.name), loader.signal);
+    let v = ch.livestream?.is_live ? ch.livestream : null;
+    if (link.id) {
+      v = (await api(encodeURIComponent(ch.slug) + '/videos', loader.signal)).find(x => x.video?.uuid?.toLowerCase() === link.id);
+      if (!v) throw new Error('Kick doesn’t list this stream. It may be deleted, or older than the channel’s latest 30 streams.');
+    } else if (!v) throw new Error(ch.user?.username + ' isn’t live now. Paste the link of a past stream instead.');
+    const began = utc(v.start_time), ended = v.is_live ? Date.now() : began + v.duration;
+    const a = from < 0 ? began : began + from * 1000, b = to < 0 ? ended : Math.min(ended, began + to * 1000 + 999);
+    if (a >= b) throw new Error(from >= 0 && to >= 0 && from >= to ? 'From must be earlier than To.' : 'This stream is only ' + clock((ended - began) / 1000) + ' long. Check your times.');
+    // Kick gives 25 messages at a time, newest first. Four parts of the stream load side by side.
+    const parts = 4, size = (b - a) / parts, done = Array(parts).fill(0);
+    await Promise.all(done.map(async (_, i) => {
+      const low = a + size * i, high = a + size * (i + 1);
+      let at = Math.round(high * 1000); // Kick counts in millionths of a second
+      while (at > low * 1000) {
+        const d = (await api(ch.id + '/messages?cursor=' + at, stop.signal)).data, list = d?.messages || [];
+        for (const m of list) { const t = utc(m.created_at); if (t >= a - 999 && t <= b && (m.type === 'message' || m.type === 'reply')) seen.set(m.id, toComment(m)); }
+        if (seen.size > MOST) throw new Error('This chat has over ' + num(MOST) + ' messages. Use From and To to load only the giveaway part.');
+        const next = Number(d?.cursor);
+        if (!list.length || !(next < at)) break;
+        at = next; done[i] = Math.min(1, (high - at / 1000) / size);
+        say(num(seen.size) + ' messages loaded, ' + Math.floor(done.reduce((x, y) => x + y) / parts * 100) + '% done…');
+      }
+      done[i] = 1;
+    })).catch(e => { stop.abort(); throw e; });
+    found = { title: v.session_title || 'Kick stream', thumb: v.thumbnail?.src || v.thumbnail?.url || '', hostId: ch.user_id,
+      sub: ch.user?.username + (v.is_live ? ', live now' : '') + ', chat from ' + clock((a - began) / 1000) + ' to ' + clock((b - began) / 1000) };
+  } catch (e) {
+    stopped = e.name === 'AbortError';
+    if (!stopped) say(e.message, true);
+    seen.clear();
+  }
+  loader = null; $('stop').hidden = true;
+  if (stopped) say('Loading stopped. A draw needs every message, so load again when you’re ready.');
+  else if (found && seen.size) {
+    say('');
+    data = { ...found, comments: [...seen.values()].sort((x, y) => x.at < y.at ? -1 : x.at > y.at ? 1 : 0) };
+  } else if (found) say('Nobody wrote in chat in this part of the stream.', true);
+  lock(false); refresh();
 }
 
 /* ---------- Page state ---------- */
@@ -389,57 +437,48 @@ async function signIn(p) {
 function say(t, err) { $('msg').textContent = t; $('msg').hidden = !t; $('msg').classList.toggle('err', !!err); }
 function lock(on) {
   busy = on;
-  for (const id of ['byWord', 'byId', 'word', 'subs', 'count', 'less', 'more', 'main', 'again']) $(id).disabled = on;
+  for (const id of ['url', 'word', 'from', 'to', 'unique', 'bgmi', 'count', 'less', 'more', 'main', 'reload']) $(id).disabled = on;
   document.querySelectorAll('.redraw').forEach(b => b.disabled = on);
-  if (!on) rules();
 }
-function rules() { // the way to enter can't change in the middle of a giveaway
-  for (const id of ['byWord', 'byId', 'word']) $(id).disabled = busy || !!data?.open;
-  $('wordBox').hidden = $('byId').checked;
-}
-function reset() {
-  winners = []; dropped = []; showAll = false; drawn = -1; nextBtn();
+function clear() {
+  data = null; winners = []; dropped = []; showAll = false; nextBtn();
   $('list').replaceChildren(); $('results').hidden = true; $('tag').textContent = '';
+  idle('Load a stream and your winners appear here'); refresh();
 }
 function idle(t, list) {
   const d = el('div', 'idle', list ? null : t);
   if (list) {
     const f = el('div', 'faces');
-    list.slice(-7).forEach((c, i) => { const a = avatar(c); a.style.animationDelay = i * .05 + 's'; f.append(a); });
+    list.slice(0, 7).forEach((c, i) => { const a = avatar(c); a.style.animationDelay = i * .05 + 's'; f.append(a); });
     d.append(f, el('strong', '', num(list.length)), t);
   }
-  $('view').classList.toggle('still', !!list && drawn > 0); $('view').replaceChildren(d); // don't replay the entrance for every new viewer
+  $('view').classList.remove('still'); $('view').replaceChildren(d);
 }
 const want = () => Math.min(100, Math.max(1, Math.floor(+$('count').value) || 1));
 
 function refresh() {
-  rules();
-  $('info').hidden = !data || (!data.open && !data.comments.length);
-  $('again').hidden = !data || data.open || !data.comments.length;
-  if (!data) return;
-  const { list, steps } = filter(), n = want(), any = data.comments.length;
-  const how = data.mode === 'bgmi' ? 'Send your BGMI ID in chat' : 'Type ' + data.word + ' in chat';
-  $('vtitle').textContent = data.open ? how : 'Entries are closed';
-  $('vsub').className = data.open ? 'live' : '';
-  $('vsub').textContent = data.open ? 'Open on kick.com/' + data.channel + ' until ' + new Date(data.closesAt * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : 'kick.com/' + data.channel;
+  $('info').hidden = !data;
+  $('reload').hidden = !data;
+  if (!data) { $('main').textContent = 'Load chat'; return; }
+  const { list, steps } = filter(), n = want();
+  $('vtitle').textContent = data.title;
+  $('vsub').textContent = data.sub;
+  $('thumb').hidden = !/^https:/.test(data.thumb);
+  if (!$('thumb').hidden && $('thumb').src !== data.thumb) $('thumb').src = data.thumb;
   $('counts').replaceChildren(...steps.map(([label, v]) => {
     const d = el('div'), bar = el('i');
     bar.style.width = v / Math.max(1, steps[0][1]) * 100 + '%';
     d.append(el('span', '', label), bar, el('output', '', num(v)));
     return d;
   }));
-  $('main').textContent = data.open ? 'Stop entries' : !any ? 'Start entries' : winners.length ? 'Pick again' : 'Pick ' + n + (n === 1 ? ' winner' : ' winners');
-  if (busy) return;
-  $('main').disabled = !data.open && !!any && !list.length;
-  if (data.open) say('');
-  else if (!any) say(data.round ? 'Nobody has entered yet. Start entries when you’re ready.' : '');
-  else if (!list.length) say('Nobody matches this rule. Turn off Subscribers only to widen the draw.', true);
-  else if (list.length < n) say('Only ' + list.length + ' in the draw, so everyone in it wins.');
-  else say('');
-  if (winners.length || drawn === list.length) return;
-  if (list.length) idle(data.mode === 'bgmi' || $('subs').checked ? 'in the draw' : list.length === 1 ? 'person entered' : 'people entered', list);
-  else idle(data.open ? 'Waiting for the first entry' : any ? 'No entries match' : 'Start entries and viewers appear here');
-  drawn = list.length;
+  $('main').textContent = winners.length ? 'Pick again' : 'Pick ' + n + (n === 1 ? ' winner' : ' winners');
+  if (!busy) {
+    $('main').disabled = !list.length;
+    if (!list.length) say('No messages match these rules. Change the word or turn a rule off to widen the draw.', true);
+    else if (list.length < n) say('Only ' + list.length + ' in the draw, so everyone in it wins.');
+    else say('');
+    if (!winners.length) list.length ? idle(list.length === 1 ? 'entry ready' : 'entries ready', list) : idle('No entries match');
+  }
 }
 
 /* ---------- Animation ---------- */
@@ -593,7 +632,7 @@ function row(w, i) {
 
 async function show(c, i, total, pool) {
   $('tag').textContent = 'Winner ' + (i + 1) + ' of ' + total;
-  const showId = data.mode === 'bgmi' && !!c.bgmi;
+  const showId = $('bgmi').checked && !!c.bgmi;
   await spin(c, pool);
   await reveal(c, showId);
   await wait(calm.matches ? 600 : $('auto').checked ? 3800 : 2000);
@@ -640,9 +679,9 @@ function pick() {
 
 function replace(i) {
   if (busy) return;
-  const out = [...dropped, winners[i].c], byId = data.mode === 'bgmi';
+  const out = [...dropped, winners[i].c], uniq = $('unique').checked, byId = $('bgmi').checked;
   const pool = filter().list.filter(c => !out.some(o => o.authorId === c.authorId || (byId && o.bgmi === c.bgmi)) &&
-    !winners.some(w => w.c.authorId === c.authorId || (byId && w.c.bgmi === c.bgmi)));
+    !winners.some(w => w.c.id === c.id || (uniq && w.c.authorId === c.authorId) || (byId && w.c.bgmi === c.bgmi)));
   if (!pool.length) { say('Nobody is left in the draw to replace this winner.', true); $('msg').scrollIntoView({ block: 'center' }); return; }
   dropped = out;
   return run(draw(pool, 1), i, winners.length, pool);
@@ -656,9 +695,12 @@ async function copy(text, btn) {
 
 /* ---------- Events ---------- */
 
-$('login').addEventListener('submit', e => { e.preventDefault(); if ($('pass').value) signIn($('pass').value); });
-$('form').addEventListener('submit', e => { e.preventDefault(); if (busy) return; if (data.open) stop(); else if (data.comments.length) pick(); else start(); });
-$('again').onclick = () => { if (!busy && confirm('Start a new giveaway? This removes the ' + num(data.comments.length) + ' entries from the last one.')) start(); };
+$('form').addEventListener('submit', e => { e.preventDefault(); if (!busy) data ? pick() : load(); });
+for (const id of ['url', 'from', 'to']) $(id).addEventListener('input', () => { if (data) clear(); say(''); });
+$('word').addEventListener('input', () => { store.set('word', $('word').value); refresh(); });
+if (store.get('word')) $('word').value = store.get('word');
+$('reload').onclick = load;
+$('stop').onclick = () => loader?.abort();
 $('next').onclick = () => { if (go) go(); else if (showAll && !busy) { showAll = false; finale(); nextBtn(); } };
 $('auto').checked = store.get('auto') !== '0';
 $('auto').addEventListener('change', () => { store.set('auto', $('auto').checked ? '1' : '0'); if ($('auto').checked && go) go(); nextBtn(); });
@@ -670,17 +712,11 @@ $('less').onclick = () => setCount(want() - 1);
 $('more').onclick = () => setCount(want() + 1);
 $('count').addEventListener('input', () => refresh());
 $('count').addEventListener('change', () => setCount(want()));
-for (const id of ['subs']) {
+for (const id of ['unique', 'bgmi']) {
   const v = store.get(id); if (v) $(id).checked = v === '1';
-  $(id).addEventListener('change', () => { store.set(id, $(id).checked ? '1' : '0'); drawn = -1; refresh(); });
+  $(id).addEventListener('change', () => { store.set(id, $(id).checked ? '1' : '0'); refresh(); });
 }
-if (store.get('mode') === 'bgmi') $('byId').checked = true;
-if (store.get('word')) $('word').value = store.get('word');
-for (const id of ['byWord', 'byId']) $(id).addEventListener('change', () => { store.set('mode', $('byId').checked ? 'bgmi' : 'word'); rules(); });
-$('word').addEventListener('change', () => store.set('word', $('word').value.trim()));
 if (store.get('count')) { $('count').value = store.get('count'); $('count').value = want(); }
-rules();
-try { const p = sessionStorage.getItem('kick.pass'); if (p) signIn(p); } catch {}
 }
 </script>
 </body>
