@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gear | FakeBTC Store</title>
 <meta name="description" content="Gaming and streaming gear recommended by FakeBTC.">
+<meta name="theme-color" content="#06070b">
 <link rel="icon" href="avatar.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,9 +44,9 @@ main > p { color: var(--fg-dim); max-width: 60ch; }
 .gear a:hover { border-color: var(--accent); }
 @media (max-width: 480px) { .gear a { grid-template-columns: 96px 1fr; gap: 14px; } }
 </style>
-<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="site.css?v=3">
 </head>
-<body>
+<body class="page">
 <div class="site-nav"><div>
   <a class="brand" href="index.html"><img src="avatar.jpg" alt="" width="36" height="36">FakeBTC Store</a>
   <a class="to" href="stream-alert.html">Stream Alert</a>
@@ -53,7 +54,7 @@ main > p { color: var(--fg-dim); max-width: 60ch; }
   <a class="watch" id="watch" href="https://kick.com/fakebtc" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.2 2.4h5.4v5.4h2.7V5.1h2.7V2.4h5.4v2.7h-2.7v2.7h-2.7v2.7h2.7v2.7h2.7v2.7h-5.4v-2.7H9.3v2.7H6.6v5.4H1.2z"/></svg>Watch on Kick</a>
 </div></div>
 <div class="wrapper">
-  <main>
+  <main class="gear-page">
     <h1 class="rise">Recommended gear</h1>
     <p>Gaming and streaming gear, sold by Amazon and not by this store.</p>
     <div class="gear rise d1" id="products"></div>
@@ -80,5 +81,6 @@ fetch('products.json').then(r => r.json()).then(list => {
   }));
 }).catch(() => { document.getElementById('products').textContent = 'The list could not load. Refresh the page to try again.'; });
 </script>
+<script src="dots.js?v=1"></script>
 </body>
 </html>

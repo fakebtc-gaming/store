@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FakeBTC Kick Picker</title>
 <meta name="description" content="Pick random giveaway winners from the chat of a Kick stream.">
+<meta name="theme-color" content="#06070b">
 <link rel="icon" href="avatar.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -209,9 +210,9 @@ input:focus { border-color: var(--accent); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
-<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="site.css?v=3">
 </head>
-<body>
+<body class="page">
 <div class="site-nav"><div>
   <a class="brand" href="index.html"><img src="avatar.jpg" alt="" width="36" height="36">FakeBTC Store</a>
   <a class="to" href="stream-alert.html">Stream Alert</a>
@@ -800,5 +801,6 @@ for (const id of ['unique', 'bgmi', 'followers']) {
 if (store.get('count')) { $('count').value = store.get('count'); $('count').value = want(); }
 }
 </script>
+<script src="dots.js?v=1"></script>
 </body>
 </html>
