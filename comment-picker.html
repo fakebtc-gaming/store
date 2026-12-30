@@ -5,14 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FakeBTC Comment Picker</title>
 <meta name="description" content="Pick random giveaway winners from YouTube comments or Kick stream chat.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="icon" href="avatar.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
 <style>
 /* Same tokens as index.html */
 :root {
   --bg: #0c0e14; --bg-card: #141722; --bg-card-hover: #1a1e2e; --fg: #e2e4ea; --fg-dim: #9297aa;
   --accent: #00e5ff; --accent-glow: rgba(0,229,255,.25); --accent-dim: #007a8a; --accent-text: #00e5ff;
   --on-accent: #0c0e14; --border: rgba(255,255,255,.09); --danger: #ff7b7b; --radius: 14px;
-  --font-display: 'Chakra Petch', sans-serif; --font-body: 'Inter', system-ui, sans-serif;
+  --font-display: 'Manrope', sans-serif; --font-body: 'Inter', system-ui, sans-serif;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
@@ -35,12 +38,12 @@ button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled, input:disabled { cursor: not-allowed; opacity: .5; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.wrapper { max-width: 780px; margin: 0 auto; padding: 24px 16px 60px; }
+.wrapper { max-width: 780px; margin: 0 auto; padding: 32px 16px 60px; }
 
 .top { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
-.top img { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; }
 .top h1 { font: 700 clamp(24px, 6vw, 34px)/1.1 var(--font-display); }
 .top a { font-size: 14px; text-decoration: none; }
+.top p { color: var(--fg-dim); margin-top: 6px; }
 .top a:hover { text-decoration: underline; }
 
 h2 { font: 600 20px/1.2 var(--font-display); margin-bottom: 14px; }
@@ -58,20 +61,27 @@ h2 { font: 600 20px/1.2 var(--font-display); margin-bottom: 14px; }
 @media (max-width: 520px) { .picks { grid-template-columns: 1fr; } .pick { min-height: 180px; } }
 @media (prefers-reduced-motion: reduce) { .pick { transition: none; } .pick:hover, .pick:focus-visible { transform: none; } }
 </style>
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
+<div class="site-nav"><div>
+  <a class="brand" href="index.html"><img src="avatar.jpg" alt="" width="36" height="36">FakeBTC Store</a>
+  <a class="to" href="stream-alert.html">Stream Alert</a>
+  <a class="to" href="comment-picker.html" aria-current="page">Comment Picker</a>
+  <a class="to" href="key.html">Find my key</a>
+  <a class="watch" id="watch" href="https://kick.com/fakebtc" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.2 2.4h5.4v5.4h2.7V5.1h2.7V2.4h5.4v2.7h-2.7v2.7h-2.7v2.7h2.7v2.7h2.7v2.7h-5.4v-2.7H9.3v2.7H6.6v5.4H1.2z"/></svg>Watch on Kick</a>
+</div></div>
 <div class="wrapper">
-  <header class="top">
-    <img src="avatar.jpg" alt="" onerror="this.remove()">
+  <header class="top rise">
     <div>
       <h1>Comment picker</h1>
-      <a href="index.html">Back to FakeBTC Store</a>
+      <p>Pick random giveaway winners. Free, and nothing to install.</p>
     </div>
   </header>
 
   <main>
   <h2>Where is your giveaway?</h2>
-  <div class="picks">
+  <div class="picks rise d1">
     <a class="pick yt" href="youtube-picker.html">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.9 31.9 0 0 0 0 12a31.9 31.9 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.9 31.9 0 0 0 24 12a31.9 31.9 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6z"/></svg>
       <strong>YouTube</strong>
@@ -85,5 +95,11 @@ h2 { font: 600 20px/1.2 var(--font-display); margin-bottom: 14px; }
   </div>
   </main>
 </div>
+<footer class="site-foot"><div>
+  <p>&copy; 2026 FakeBTC</p>
+  <nav aria-label="Footer">
+    <a href="stream-alert.html">Stream Alert</a><a href="comment-picker.html">Comment Picker</a><a href="key.html">Find my key</a>
+  </nav>
+</div></footer>
 </body>
 </html>

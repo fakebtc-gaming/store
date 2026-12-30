@@ -1,0 +1,39 @@
+/* Shared by every page: the top bar, the footer and the entrance animation. Colours come from each page. */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--border); font: 500 15px/1.4 var(--font-body); }
+.site-nav > div, .site-foot > div { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.site-nav > div { display: flex; align-items: center; gap: 26px; min-height: 64px; }
+.site-nav a { text-decoration: none; white-space: nowrap; }
+.site-nav .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--fg); font: 700 18px var(--font-display); letter-spacing: -.01em; }
+.site-nav .brand img { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.site-nav .to { color: var(--fg-dim); padding: 10px 0; }
+.site-nav .to:hover, .site-nav .to[aria-current] { color: var(--fg); }
+.site-nav .watch { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; color: var(--fg); font-weight: 600; font-size: 14px; transition: border-color .15s; }
+.site-nav .watch:hover { border-color: var(--accent); }
+.site-nav .watch svg { flex: none; width: 17px; height: 17px; }
+.site-foot { margin: 0; padding: 30px 0; border-top: 1px solid var(--border); color: var(--fg-dim); font: 400 14px/1.6 var(--font-body); }
+.site-foot > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; }
+.site-foot p { margin: 0; }
+.site-foot nav, .site-foot .policies { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.site-foot a, .site-foot button { padding: 8px 0; border: 0; background: none; color: var(--fg-dim); font: inherit; text-decoration: none; cursor: pointer; }
+.site-foot a:hover, .site-foot button:hover { color: var(--fg); text-decoration: underline; }
+body { display: flex; flex-direction: column; min-height: 100vh; }
+body > .wrapper, body > main { width: 100%; }
+body > .site-foot { margin-top: auto; }
+
+@media (max-width: 760px) { .site-nav .to { display: none; } }
+@media (max-width: 480px) {
+  .site-nav > div { gap: 12px; padding: 0 16px; min-height: 58px; }
+  .site-nav .brand { font-size: 16px; gap: 8px; }
+  .site-nav .brand img { width: 32px; height: 32px; }
+  .site-nav .watch { padding: 0 11px; }
+}
+
+/* Content rises in once. Anything further down rises as it is scrolled to, in browsers that can. */
+@keyframes site-rise { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: site-rise .6s cubic-bezier(.2,.7,.2,1) backwards; }
+  .rise.d1 { animation-delay: .08s; } .rise.d2 { animation-delay: .16s; } .rise.d3 { animation-delay: .24s; }
+  @supports (animation-timeline: view()) {
+    .rise-in { animation: site-rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  }
+}
