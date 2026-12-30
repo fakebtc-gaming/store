@@ -30,12 +30,6 @@
     "row": 2
   },
   {
-    "name": "Kick Picker",
-    "url": "kick-picker.html",
-    "icon": "gift",
-    "row": 2
-  },
-  {
     "name": "Software",
     "url": "software.html",
     "icon": "download",
