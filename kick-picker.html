@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FakeBTC Kick Chat Picker</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Pick random giveaway winners from a Kick chat.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same tokens as index.html */
+:root {
+  --bg: #0c0e14; --bg-card: #141722; --bg-card-hover: #1a1e2e; --fg: #e2e4ea; --fg-dim: #9297aa;
+  --accent: #00e5ff; --accent-glow: rgba(0,229,255,.25); --accent-dim: #007a8a; --accent-text: #00e5ff;
+  --on-accent: #0c0e14; --border: rgba(255,255,255,.09); --danger: #ff7b7b; --radius: 14px;
+  --font-display: 'Chakra Petch', sans-serif; --font-body: 'Inter', system-ui, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f0f2f5; --bg-card: #fff; --bg-card-hover: #f7f8fa; --fg: #1a1c24; --fg-dim: #5c6070;
+    --accent: #0097a7; --accent-glow: rgba(0,151,167,.18); --accent-dim: #006874; --accent-text: #006874;
+    --on-accent: #fff; --border: rgba(0,0,0,.12); --danger: #b3261e; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f0f2f5; --bg-card: #fff; --bg-card-hover: #f7f8fa; --fg: #1a1c24; --fg-dim: #5c6070;
+  --accent: #0097a7; --accent-glow: rgba(0,151,167,.18); --accent-dim: #006874; --accent-text: #006874;
+  --on-accent: #fff; --border: rgba(0,0,0,.12); --danger: #b3261e; color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.5 var(--font-body); min-height: 100vh; overflow-x: hidden; }
+a { color: var(--accent-text); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled, input:disabled { cursor: not-allowed; opacity: .5; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrapper { max-width: 780px; margin: 0 auto; padding: 24px 16px 60px; }
+
+.top { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+.top img { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; }
+.top h1 { font: 700 clamp(24px, 6vw, 34px)/1.1 var(--font-display); }
+.top a { font-size: 14px; text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+
+.panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+.panel h2 { font: 600 20px/1.2 var(--font-display); }
+label.lbl { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+input[type=url], input[type=password], input[type=text] {
+  width: 100%; height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
+}
+input:focus { border-color: var(--accent); }
+.bar { display: flex; gap: 8px; margin-top: 12px; }
+.opt, .step { display: flex; align-items: center; height: 44px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.opt { gap: 8px; padding: 0 10px; cursor: pointer; }
+.opt:hover { background: var(--bg-card-hover); }
+.opt:has(input:checked) { border-color: var(--accent); }
+.opt input { appearance: none; flex: none; width: 32px; height: 18px; border-radius: 9px; background: var(--fg-dim); position: relative; transition: background .2s; cursor: inherit; }
+.opt input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.opt input:checked { background: var(--accent-dim); }
+.opt input:checked::after { transform: translateX(14px); }
+.step { background: var(--bg); padding-left: 10px; }
+.step button { flex: none; width: 32px; height: 42px; border: 0; background: none; font-size: 18px; }
+.step button:hover { color: var(--accent-text); }
+.step input { flex: none; width: 32px; height: 42px; border: 0; background: none; text-align: center; font: 700 16px var(--font-display); appearance: textfield; -moz-appearance: textfield; }
+.step input::-webkit-inner-spin-button { appearance: none; }
+.main-btn { flex: 1 1 auto; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 700 15px var(--font-display); white-space: nowrap; transition: box-shadow .2s, transform .2s; }
+.main-btn:hover:not(:disabled) { box-shadow: 0 6px 22px var(--accent-glow); transform: translateY(-1px); }
+.link-btn { min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--accent-text); font-size: 14px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; }
+.link-btn:hover:not(:disabled) { border-color: var(--accent); }
+.under { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.under:not(:has(button:not([hidden]))) { display: none; }
+.msg { margin-top: 14px; font-size: 14px; color: var(--fg-dim); overflow-wrap: anywhere; }
+.msg.err { color: var(--danger); }
+
+.video { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.video img { width: 120px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; flex: none; }
+.video b { display: block; line-height: 1.35; overflow-wrap: anywhere; }
+.video span { font-size: 14px; color: var(--fg-dim); }
+.counts { display: grid; gap: 8px; font-size: 14px; }
+.counts div { display: grid; grid-template-columns: 170px 1fr 56px; gap: 10px; align-items: center; }
+.counts i { height: 8px; border-radius: 4px; background: var(--accent-dim); min-width: 2px; transition: width .4s; }
+.counts div:last-child { font-weight: 600; }
+.counts div:last-child i { background: var(--accent); }
+.counts output { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* How viewers enter */
+.how { border: 0; }
+.how legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.how .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; font-weight: 500; text-align: center; cursor: pointer; }
+.seg:hover { background: var(--bg-card-hover); }
+.seg:has(:checked) { border-color: var(--accent); background: var(--bg-card-hover); font-weight: 600; }
+.seg:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg:has(:disabled) { cursor: not-allowed; opacity: .5; }
+#wordBox { margin-top: 12px; }
+.video .live { color: var(--accent-text); font-weight: 600; }
+
+/* Stage */
+.stage { position: relative; height: 440px; overflow: hidden; padding: 0; color: #e8f6ff; border-color: var(--accent-dim);
+  background: radial-gradient(80% 90% at 50% 0, #12264a 0, #0a1326 55%, #070c18 100%); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#view { position: absolute; inset: 0 0 60px; }
+#fx { z-index: 3; }
+.stage .tag { position: absolute; top: 16px; left: 18px; z-index: 4; font: 600 15px var(--font-display); color: #8fe9f7; }
+.stage .skip { position: absolute; top: 6px; right: 8px; z-index: 5; color: #8fe9f7; border-color: transparent; }
+.ctrl { position: absolute; inset: auto 0 0; height: 60px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; background: rgba(7,11,24,.72); border-top: 1px solid rgba(143,233,247,.18); }
+.ctrl .opt { border-color: rgba(143,233,247,.3); }
+.ctrl .opt:hover { background: rgba(143,233,247,.1); }
+.ctrl .opt input { background: #64708c; }
+.ctrl .opt input:checked { background: #008fa3; }
+#next { flex: none; height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #00e5ff; color: #071018; font: 700 16px var(--font-display); }
+#next:disabled { background: #22304c; color: #a9bfd2; opacity: 1; }
+#next.ready:hover { background: #7df1ff; }
+
+.ava { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; color: #fff; font: 700 20px var(--font-display); position: relative; }
+.ava img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Waiting */
+.idle { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 24px; font: 500 17px/1.4 var(--font-body); color: #a9bfd2; }
+.idle strong { font: 700 76px/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; margin: 20px 0 6px; }
+.faces { display: flex; padding-left: 12px; }
+.faces .ava { width: 44px; height: 44px; margin-left: -12px; font-size: 17px; box-shadow: 0 0 0 3px #0c172d; animation: in-left .6s var(--out) both; }
+
+/* Names scrolling past the selection frame */
+.stage { --out: cubic-bezier(.16,1,.3,1); }
+.reel { position: absolute; inset: 0; overflow: hidden; }
+.reel .row { position: absolute; left: 50%; width: min(520px, 100% - 56px); margin-left: calc(min(520px, 100% - 56px) / -2); top: 50%; height: 76px; margin-top: -38px; display: flex; align-items: center; gap: 16px; padding: 0 18px; will-change: transform, opacity; }
+.reel .row div { flex: 1; }
+.reel .row p, .reel .row b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reel .row p { font-size: 14px; color: #a9bfd2; }
+.reel .row b { display: block; font: 600 20px/1.3 var(--font-display); }
+.reel.done .row { transition: opacity .35s; }
+.aim { position: absolute; left: 50%; width: min(552px, 100% - 24px); margin-left: calc(min(552px, 100% - 24px) / -2); top: 50%; height: 92px; margin-top: -46px; transition: transform .5s var(--out), background-color .5s;
+  --c: #00e5ff; --l: 22px; --t: 2px;
+  background: linear-gradient(var(--c) 0 0) 0 0/var(--l) var(--t), linear-gradient(var(--c) 0 0) 0 0/var(--t) var(--l), linear-gradient(var(--c) 0 0) 100% 0/var(--l) var(--t), linear-gradient(var(--c) 0 0) 100% 0/var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) 0 100%/var(--l) var(--t), linear-gradient(var(--c) 0 0) 0 100%/var(--t) var(--l), linear-gradient(var(--c) 0 0) 100% 100%/var(--l) var(--t), linear-gradient(var(--c) 0 0) 100% 100%/var(--t) var(--l);
+  background-repeat: no-repeat; }
+.aim.hit { transform: scale(.965); background-color: rgba(0,229,255,.1); }
+
+/* Wipe between the names and the winner */
+.wipe { position: absolute; inset: 0 -30%; z-index: 2; pointer-events: none; transform: translateX(-125%); animation: wipe 1s cubic-bezier(.7,0,.2,1) both; }
+.wipe::before { content: ''; position: absolute; inset: 0; background: #0f2140; transform: skewX(-16deg); border-right: 10px solid #00e5ff; border-left: 2px solid #00e5ff; }
+
+/* Winner card */
+.reveal { position: absolute; inset: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; gap: 36px; width: min(640px, 100% - 48px); margin: 0 auto; padding-top: 30px; }
+.medal { position: relative; width: 148px; height: 148px; display: grid; place-items: center; }
+.medal .ava { width: 128px; height: 128px; font-size: 48px; animation: focus .8s var(--out) both; }
+.medal svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: #00e5ff; stroke-width: 2.5; stroke-linecap: round; }
+.medal circle { stroke-dasharray: 100; animation: trace 1.1s .15s var(--out) both; }
+.clip { overflow: hidden; padding-bottom: 4px; }
+.reveal h3 { font: 700 clamp(28px, 6vw, 44px)/1.1 var(--font-display); color: #fff; overflow-wrap: anywhere; animation: up .8s .15s var(--out) both; }
+.rule { height: 2px; background: #00e5ff; margin: 10px 0 14px; width: 72px; transform-origin: 0 50%; animation: grow .7s .35s var(--out) both; }
+.reveal p { max-height: 78px; overflow: hidden; overflow-wrap: anywhere; color: #d3e0ec; line-height: 1.6; animation: soft .8s .45s var(--out) both; }
+.id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 16px; font-size: 14px; color: #a9bfd2; animation: soft .8s .6s var(--out) both; }
+.id b { font: 700 27px/1.2 var(--font-display); letter-spacing: 1.5px; font-variant-numeric: tabular-nums; }
+.id b span { display: inline-block; width: .68em; text-align: center; color: #5f7a96; transition: color .3s; }
+.id b .on { color: #00e5ff; }
+
+/* Everyone together at the end */
+.finale { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 40px 14px 10px; text-align: center; }
+.finale h3 { font: 700 clamp(28px, 6vw, 40px)/1.1 var(--font-display); color: #fff; animation: up .8s var(--out) both; }
+.finale ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 12px; }
+.finale li { width: 104px; font-size: 14px; animation: soft .8s var(--out) both; }
+.finale li .ava { width: 68px; height: 68px; margin: 0 auto 10px; font-size: 26px; box-shadow: 0 0 0 3px #0c172d, 0 0 0 5px #00e5ff; }
+.finale li b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.finale.many { gap: 18px; } .finale.many li { width: 78px; font-size: 13px; } .finale.many li .ava { width: 46px; height: 46px; font-size: 18px; }
+
+#view.still *, #view.still *::before, #view.still *::after { animation: none; }
+@keyframes wipe { to { transform: translateX(125%); } }
+@keyframes focus { from { opacity: 0; transform: scale(1.12); } }
+@keyframes trace { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes up { from { transform: translateY(110%); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes soft { from { opacity: 0; transform: translateY(10px); } }
+@keyframes in-left { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.win { list-style: none; }
+.win li { display: grid; grid-template-columns: 28px 52px 1fr; gap: 12px; align-items: start; padding: 16px 0; border-top: 1px solid var(--border); animation: rise .5s both; }
+.win li:first-child { margin-top: 12px; }
+.win .n { font: 700 22px/52px var(--font-display); color: var(--accent-text); }
+.win b { font: 600 18px var(--font-display); overflow-wrap: anywhere; }
+.win p { overflow-wrap: anywhere; white-space: pre-line; font-size: 15px; }
+.win .bg { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent-text); }
+.win .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+@media (max-width: 660px) { .bar { display: grid; grid-template-columns: auto 1fr; } }
+@media (max-width: 520px) {
+  .panel { padding: 16px 12px; }
+  .bar { gap: 6px; }
+  .opt { font-size: 13px; gap: 6px; padding: 0 7px; }
+  .main-btn { font-size: 14px; padding: 0 6px; }
+  .stage { padding: 0; }
+  .counts div { grid-template-columns: 120px 1fr 48px; }
+  .video img { width: 96px; }
+  .win li { grid-template-columns: 52px 1fr; }
+  .win .n { grid-column: 1/-1; line-height: 1; }
+  .reveal { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 14px; }
+  .medal { width: 112px; height: 112px; } .medal .ava { width: 96px; height: 96px; font-size: 38px; }
+  .finale ul { gap: 14px 6px; } .finale li { width: 92px; font-size: 13px; }
+  .rule { margin: 8px auto 10px; transform-origin: 50% 50%; } .reveal p { max-height: 52px; }
+  .id { justify-content: center; margin-top: 10px; } .id b { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 640px) { #main { grid-column: 1 / -1; } .step label { margin-right: 4px; } }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header class="top">
+    <img src="avatar.jpg" alt="" onerror="this.remove()">
+    <div>
+      <h1>Kick chat picker</h1>
+      <a href="index.html">Back to FakeBTC Store</a>
+    </div>
+  </header>
+
+  <form class="panel" id="login">
+    <label class="lbl" for="pass">Picker password</label>
+    <input type="password" id="pass" autocomplete="current-password" required>
+    <div class="bar"><button class="main-btn" id="unlock">Unlock</button></div>
+    <p class="msg" id="loginMsg" role="alert" hidden></p>
+  </form>
+
+  <form class="panel" id="form" novalidate hidden>
+    <fieldset class="how">
+      <legend>How viewers enter</legend>
+      <div class="pair">
+        <label class="seg"><input type="radio" name="mode" id="byWord" checked>Type a word</label>
+        <label class="seg"><input type="radio" name="mode" id="byId">Send a BGMI ID</label>
+      </div>
+    </fieldset>
+    <div id="wordBox"><label class="lbl" for="word">Word to type in chat</label>
+      <input type="text" id="word" value="!join" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+
+    <div class="bar">
+      <label class="opt" title="Only viewers with a subscriber badge on your channel"><input type="checkbox" id="subs" role="switch">Subscribers only</label>
+      <div class="step">
+        <label for="count">Winners</label>
+        <button type="button" id="less" aria-label="One fewer winner">&minus;</button>
+        <input type="number" id="count" min="1" max="100" value="3" inputmode="numeric" aria-label="Number of winners">
+        <button type="button" id="more" aria-label="One more winner">+</button>
+      </div>
+      <button class="main-btn" id="main" type="submit">Start entries</button>
+    </div>
+    <div class="under"><button type="button" class="link-btn" id="again" hidden>Start a new giveaway</button></div>
+    <p class="msg" id="msg" role="status" hidden></p>
+  </form>
+
+  <section class="panel" id="info" hidden aria-label="Entries">
+    <div class="video"><div><b id="vtitle"></b><span id="vsub"></span></div></div>
+    <div class="counts" id="counts"></div>
+  </section>
+
+  <section class="panel stage" id="stage" aria-label="Winner draw">
+    <canvas id="sky"></canvas>
+    <div id="view"><div class="idle">Unlock the picker to start</div></div>
+    <canvas id="fx"></canvas>
+    <span class="tag" id="tag"></span>
+    <button type="button" class="link-btn skip" id="skip" hidden>Skip animation</button>
+    <div class="ctrl">
+      <label class="opt" title="On: winners are picked one after another. Off: you press Next for each winner."><input type="checkbox" id="auto" role="switch" checked>Auto</label>
+      <button type="button" id="next" hidden disabled>Next winner</button>
+    </div>
+  </section>
+
+  <section class="panel" id="results" hidden>
+    <div class="head"><h2>Winners</h2><button type="button" class="link-btn" id="copy">Copy winners</button></div>
+    <ol class="win" id="list"></ol>
+  </section>
+  <div role="status" id="live" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+</div>
+
+<script>
+{
+const API = 'https://kick-picker.gpay-license-server.workers.dev/api/';
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem('kick.' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('kick.' + k, v); } catch {} }
+};
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const num = n => n.toLocaleString('en-IN');
+
+let data = null;      // { round, open, mode, word, channel, closesAt, comments }
+let winners = [];
+let dropped = [];     // winners who were replaced
+let busy = false, pass = '', timer = null, drawn = -1;
+
+/* ---------- Rules ---------- */
+
+// The server already keeps one entry per person and only messages that fit the rule.
+function firstPer(list, key) { // keeps the earliest message for each key
+  const seen = new Map();
+  for (const c of list) if (!seen.has(key(c))) seen.set(key(c), c);
+  return [...seen.values()];
+}
+function filter() {
+  const steps = [];
+  let list = data.comments;
+  steps.push(['People entered', list.length]);
+  // Several accounts sending the same BGMI ID share one entry, so an ID can't win twice.
+  if ($('subs').checked) { list = list.filter(c => c.sub); steps.push(['Subscribers', list.length]); }
+  if (data.mode === 'bgmi') { list = firstPer(list, c => c.bgmi); steps.push(['One per BGMI ID', list.length]); }
+  steps.push(['In the draw', list.length]);
+  return { list, steps };
+}
+
+function rand(n) { // unbiased, from the browser's secure generator
+  const max = Math.floor(2 ** 32 / n) * n, b = new Uint32Array(1);
+  do crypto.getRandomValues(b); while (b[0] >= max);
+  return b[0] % n;
+}
+function draw(pool, n) {
+  const a = pool.slice();
+  n = Math.min(n, a.length);
+  for (let i = 0; i < n; i++) { const j = i + rand(a.length - i); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, n);
+}
+
+/* ---------- Server ---------- */
+
+async function ask(action, body = {}) {
+  let r;
+  const last = data?.comments.at(-1);
+  try {
+    r = await fetch(API + action, { method: 'POST', headers: { Authorization: 'Bearer ' + pass, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ round: data?.round, after: last?.id, ...body }) });
+  } catch { throw new Error('Couldn’t reach the server. Check your connection and try again.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'The server returned an error. Try again.'), { status: r.status });
+  if (data?.round !== j.round) { reset(); data = { comments: [] }; }
+  const { entries, more, ...now } = j;
+  Object.assign(data, now);
+  const have = data.comments.at(-1)?.id || 0;
+  data.comments.push(...entries.filter(e => e.id > have).map(e => ({ id: e.id, name: e.name, authorId: e.user_id, slug: e.slug, pic: e.pic, text: e.text, bgmi: e.bgmi, sub: !!e.sub })));
+  if (more) await ask('state');
+}
+
+function poll() { // while entries are open, ask for new ones every few seconds
+  clearTimeout(timer);
+  if (!data?.open) return;
+  timer = setTimeout(async () => {
+    try { await ask('state'); refresh(); }
+    catch (e) { if (e.status === 401) return signOut(e.message); if (!busy) say('Connection lost. Trying again…', true); }
+    if (!busy) poll();
+  }, 2500);
+}
+
+async function act(action, body, text) {
+  clearTimeout(timer); lock(true); say(text);
+  let err = null;
+  try { await ask(action, body); } catch (e) { err = e; }
+  lock(false);
+  if (err?.status === 401) return signOut(err.message);
+  refresh(); if (err) say(err.message, true);
+  poll();
+}
+const start = () => act('start', { mode: $('byId').checked ? 'bgmi' : 'word', word: $('word').value }, 'Connecting to your Kick chat…');
+const stop = () => act('stop', {}, 'Closing entries…');
+
+function signOut(text) {
+  clearTimeout(timer); pass = ''; try { sessionStorage.removeItem('kick.pass'); } catch {}
+  data = null; reset(); $('form').hidden = $('info').hidden = true; $('login').hidden = false; idle('Unlock the picker to start');
+  $('loginMsg').textContent = text; $('loginMsg').hidden = !text;
+}
+async function signIn(p) {
+  pass = p; $('unlock').disabled = true; $('loginMsg').hidden = true;
+  try {
+    await ask('state');
+    try { sessionStorage.setItem('kick.pass', p); } catch {} // forgotten when this tab closes
+    $('login').hidden = true; $('form').hidden = false; $('pass').value = '';
+    if (data.open || data.comments.length) { $(data.mode === 'bgmi' ? 'byId' : 'byWord').checked = true; if (data.mode === 'word') $('word').value = data.word; }
+    refresh(); poll();
+  } catch (e) { signOut(e.message); }
+  $('unlock').disabled = false;
+}
+
+/* ---------- Page state ---------- */
+
+function say(t, err) { $('msg').textContent = t; $('msg').hidden = !t; $('msg').classList.toggle('err', !!err); }
+function lock(on) {
+  busy = on;
+  for (const id of ['byWord', 'byId', 'word', 'subs', 'count', 'less', 'more', 'main', 'again']) $(id).disabled = on;
+  document.querySelectorAll('.redraw').forEach(b => b.disabled = on);
+  if (!on) rules();
+}
+function rules() { // the way to enter can't change in the middle of a giveaway
+  for (const id of ['byWord', 'byId', 'word']) $(id).disabled = busy || !!data?.open;
+  $('wordBox').hidden = $('byId').checked;
+}
+function reset() {
+  winners = []; dropped = []; showAll = false; drawn = -1; nextBtn();
+  $('list').replaceChildren(); $('results').hidden = true; $('tag').textContent = '';
+}
+function idle(t, list) {
+  const d = el('div', 'idle', list ? null : t);
+  if (list) {
+    const f = el('div', 'faces');
+    list.slice(-7).forEach((c, i) => { const a = avatar(c); a.style.animationDelay = i * .05 + 's'; f.append(a); });
+    d.append(f, el('strong', '', num(list.length)), t);
+  }
+  $('view').classList.toggle('still', !!list && drawn > 0); $('view').replaceChildren(d); // don't replay the entrance for every new viewer
+}
+const want = () => Math.min(100, Math.max(1, Math.floor(+$('count').value) || 1));
+
+function refresh() {
+  rules();
+  $('info').hidden = !data || (!data.open && !data.comments.length);
+  $('again').hidden = !data || data.open || !data.comments.length;
+  if (!data) return;
+  const { list, steps } = filter(), n = want(), any = data.comments.length;
+  const how = data.mode === 'bgmi' ? 'Send your BGMI ID in chat' : 'Type ' + data.word + ' in chat';
+  $('vtitle').textContent = data.open ? how : 'Entries are closed';
+  $('vsub').className = data.open ? 'live' : '';
+  $('vsub').textContent = data.open ? 'Open on kick.com/' + data.channel + ' until ' + new Date(data.closesAt * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : 'kick.com/' + data.channel;
+  $('counts').replaceChildren(...steps.map(([label, v]) => {
+    const d = el('div'), bar = el('i');
+    bar.style.width = v / Math.max(1, steps[0][1]) * 100 + '%';
+    d.append(el('span', '', label), bar, el('output', '', num(v)));
+    return d;
+  }));
+  $('main').textContent = data.open ? 'Stop entries' : !any ? 'Start entries' : winners.length ? 'Pick again' : 'Pick ' + n + (n === 1 ? ' winner' : ' winners');
+  if (busy) return;
+  $('main').disabled = !data.open && !!any && !list.length;
+  if (data.open) say('');
+  else if (!any) say(data.round ? 'Nobody has entered yet. Start entries when you’re ready.' : '');
+  else if (!list.length) say('Nobody matches this rule. Turn off Subscribers only to widen the draw.', true);
+  else if (list.length < n) say('Only ' + list.length + ' in the draw, so everyone in it wins.');
+  else say('');
+  if (winners.length || drawn === list.length) return;
+  if (list.length) idle(data.mode === 'bgmi' || $('subs').checked ? 'in the draw' : list.length === 1 ? 'person entered' : 'people entered', list);
+  else idle(data.open ? 'Waiting for the first entry' : any ? 'No entries match' : 'Start entries and viewers appear here');
+  drawn = list.length;
+}
+
+/* ---------- Animation ---------- */
+
+let skipping = false, wake = null;
+const wait = ms => skipping ? Promise.resolve() : new Promise(r => {
+  const t = setTimeout(done, ms); function done() { clearTimeout(t); wake = null; r(); } wake = done;
+});
+
+function avatar(c) {
+  const a = el('span', 'ava', (c.name.replace(/^@/, '')[0] || '?').toUpperCase());
+  let h = 0; for (const ch of c.name) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  a.style.background = 'hsl(' + h + ' 55% 38%)';
+  if (c.pic) { const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => i.remove(); i.src = c.pic; a.append(i); }
+  return a;
+}
+
+// Names scroll past the frame and ease to a stop on the winner.
+async function spin(c, pool) {
+  if (calm.matches || skipping) return;
+  const reel = el('div', 'reel'), aim = el('div', 'aim'), last = 44, rows = [];
+  for (let i = 0; i <= last + 3; i++) {
+    const p = i === last ? c : pool[rand(pool.length)], row = el('div', 'row'), t = el('div');
+    t.append(el('b', '', p.name), el('p', '', p.text));
+    row.append(avatar(p), t); row.style.visibility = 'hidden'; reel.append(row); rows.push(row);
+  }
+  $('view').classList.remove('still'); $('view').replaceChildren(aim, reel);
+  const ms = 4200, t0 = performance.now();
+  const place = pos => rows.forEach((row, i) => {
+    const d = i - pos, a = Math.abs(d);
+    row.style.visibility = a > 2.6 ? 'hidden' : 'visible';
+    if (a > 2.6) return;
+    row.style.opacity = Math.max(0, 1 - a * .52);
+    row.style.transform = 'translate3d(0,' + d * 80 + 'px,0) scale(' + (1 - Math.min(a, 2) * .06) + ')';
+  });
+  requestAnimationFrame(function turn(now) {
+    if (!reel.isConnected || skipping) return;
+    const t = Math.min(1, Math.max(0, now - t0) / ms);
+    place(2 + (last - 2) * (1 - (1 - t) ** 4.5));
+    if (t < 1) requestAnimationFrame(turn);
+  });
+  await wait(ms + 40);
+  if (!skipping) {
+    place(last); reel.classList.add('done'); aim.classList.add('hit');
+    rows.forEach((row, i) => { if (i !== last) row.style.opacity = 0; });
+  }
+  await wait(700);
+}
+
+async function reveal(c, showId) {
+  let still = calm.matches || skipping, wipe;
+  if (!still) { // cover the names, then swap to the winner underneath
+    wipe = el('div', 'wipe'); $('view').append(wipe); await wait(480); still = skipping;
+  }
+  const card = el('div', 'reveal'), medal = el('div', 'medal'), body = el('div'), clip = el('div', 'clip');
+  medal.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.5" pathLength="100"/></svg>';
+  medal.prepend(avatar(c)); clip.append(el('h3', '', c.name));
+  body.append(clip, el('div', 'rule'), el('p', '', c.text.length > 180 ? c.text.slice(0, 180).trimEnd() + '…' : c.text));
+  if (showId) {
+    const id = el('div', 'id', 'BGMI ID'), b = el('b'), digits = [...c.bgmi].map(d => el('span', still ? 'on' : '', still ? d : rand(10)));
+    b.setAttribute('role', 'img'); b.setAttribute('aria-label', c.bgmi);
+    b.append(...digits); id.append(b); body.append(id);
+    if (!still) { // digits settle from left to right
+      const t0 = performance.now(), timer = setInterval(() => {
+        const set = Math.floor((performance.now() - t0 - 900) / 80);
+        digits.forEach((s, i) => { if (i <= set || skipping) { s.textContent = c.bgmi[i]; s.className = 'on'; } else s.textContent = rand(10); });
+        if (skipping || set >= digits.length - 1 || !id.isConnected) clearInterval(timer);
+      }, 60);
+    }
+  }
+  card.append(medal, body);
+  $('view').classList.toggle('still', still);
+  if (still) { $('view').replaceChildren(card); return; }
+  for (const n of [...$('view').children]) if (n !== wipe) n.remove();
+  $('view').prepend(card);
+  fx.glitter(46);
+}
+
+function finale() {
+  const f = el('div', 'finale' + (winners.length > 6 ? ' many' : '')), ul = el('ul'), max = innerWidth < 520 ? 8 : 14;
+  winners.slice(0, max).forEach((w, i) => { const li = el('li'); li.style.animationDelay = .2 + i * .07 + 's'; li.append(avatar(w.c), el('b', '', w.c.name)); ul.append(li); });
+  f.append(el('h3', '', winners.length + ' winners'), ul);
+  if (winners.length > max) f.append(el('div', '', 'and ' + (winners.length - max) + ' more in the list below'));
+  $('tag').textContent = 'Draw complete';
+  $('view').classList.toggle('still', calm.matches);
+  $('view').replaceChildren(f);
+  if (!calm.matches) fx.glitter(90);
+}
+
+// Canvas effects: slow dust behind, a fine fall of light in front when a winner appears
+const fx = (() => {
+  const R = Math.random, back = $('sky'), front = $('fx'), b = back.getContext('2d'), g = front.getContext('2d');
+  let W = 0, H = 0, dust = [], bits = [], prev = 0, on = false, seen = false, dirty = false;
+  const self = {};
+  function size() {
+    const d = Math.min(2, devicePixelRatio || 1); W = back.clientWidth; H = back.clientHeight;
+    for (const [c, x] of [[back, b], [front, g]]) { c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); }
+    dust = Array.from({ length: 36 }, () => ({ x: R() * W, y: R() * H, v: 4 + R() * 9, s: .5 + R() * 1.1, a: .12 + R() * .3 }));
+  }
+  self.glitter = n => {
+    for (let i = 0; i < n; i++) bits.push({ x: R() * W, y: -10 - R() * H * .5, v: 70 + R() * 90, d: (R() - .5) * 24, f: R() * 6, fw: 2 + R() * 4, s: 1.5 + R() * 2.5, c: R() < .5 ? '#fff' : '#00e5ff' });
+  };
+  function frame(now) {
+    if (!on) return;
+    const dt = Math.min(.04, (now - prev) / 1000 || 0); prev = now;
+    b.clearRect(0, 0, W, H); b.fillStyle = '#8fe9f7';
+    for (const m of dust) {
+      m.y -= m.v * dt; if (m.y < -3) { m.y = H + 3; m.x = R() * W; }
+      b.globalAlpha = m.a; b.beginPath(); b.arc(m.x, m.y, m.s, 0, 6.3); b.fill();
+    }
+    if (bits.length || dirty) g.clearRect(0, 0, W, H);
+    dirty = bits.length > 0;
+    for (const p of bits) {
+      p.f += p.fw * dt; p.y += p.v * dt; p.x += p.d * dt;
+      // each fleck glints as it turns, and fades out before the controls
+      g.globalAlpha = (.2 + .7 * Math.abs(Math.cos(p.f))) * Math.max(0, Math.min(1, (H - 70 - p.y) / 120)); g.fillStyle = p.c;
+      g.fillRect(p.x, p.y, p.s, p.s * (.4 + 1.6 * Math.abs(Math.sin(p.f))));
+    }
+    g.globalAlpha = 1; bits = bits.filter(p => p.y < H - 70);
+    requestAnimationFrame(frame);
+  }
+  function power() { // only runs while the stage is on screen
+    const want = seen && !calm.matches;
+    if (want && !on) { on = true; prev = performance.now(); requestAnimationFrame(frame); }
+    else if (!want && on) { on = false; b.clearRect(0, 0, W, H); g.clearRect(0, 0, W, H); bits = []; }
+  }
+  new ResizeObserver(size).observe(back);
+  new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; power(); }).observe(back);
+  calm.addEventListener('change', power);
+  return self;
+})();
+
+/* ---------- Draw ---------- */
+
+function row(w, i) {
+  const { c, showId } = w, li = el('li'), box = el('div'), acts = el('div', 'acts');
+  box.append(el('b', '', c.name), el('p', '', c.text));
+  if (showId) {
+    box.append(el('p', 'bg', 'BGMI ID ' + c.bgmi));
+    const b = el('button', 'link-btn', 'Copy ID'); b.type = 'button'; b.onclick = () => copy(c.bgmi, b); acts.append(b);
+  }
+  if (c.slug) {
+    const a = el('a', 'link-btn', 'Open profile'); a.target = '_blank'; a.rel = 'noopener';
+    a.href = 'https://kick.com/' + encodeURIComponent(c.slug); acts.append(a);
+  }
+  const again = el('button', 'link-btn redraw', 'Replace'); again.type = 'button'; again.disabled = busy;
+  again.title = 'Pick someone else for this place'; again.onclick = () => replace(i); acts.append(again);
+  box.append(acts); li.append(el('span', 'n', i + 1), avatar(c), box);
+  return li;
+}
+
+async function show(c, i, total, pool) {
+  $('tag').textContent = 'Winner ' + (i + 1) + ' of ' + total;
+  const showId = data.mode === 'bgmi' && !!c.bgmi;
+  await spin(c, pool);
+  await reveal(c, showId);
+  await wait(calm.matches ? 600 : $('auto').checked ? 3800 : 2000);
+  winners[i] = { c, showId };
+  const li = row(winners[i], i), old = $('list').children[i];
+  old ? old.replaceWith(li) : $('list').append(li);
+  $('results').hidden = false;
+  $('live').textContent = 'Winner ' + (i + 1) + ': ' + c.name;
+}
+
+// Auto off: hold after each winner until Next is pressed, or Auto is switched back on.
+let go = null, showAll = false;
+function gate() {
+  if ($('auto').checked) return Promise.resolve();
+  return new Promise(r => { go = () => { go = null; nextBtn(); r(); }; nextBtn(); $('next').focus({ preventScroll: true }); });
+}
+function nextBtn() {
+  const n = $('next'), ready = !!go || (showAll && !busy);
+  n.hidden = $('auto').checked; n.disabled = !ready; n.classList.toggle('ready', ready);
+  n.textContent = showAll && !busy ? 'Show all winners' : 'Next winner';
+}
+
+async function run(picks, start, total, pool) {
+  lock(true); skipping = showAll = false; nextBtn();
+  $('stage').scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+  for (let k = 0; k < picks.length; k++) {
+    $('skip').hidden = calm.matches || skipping;
+    await show(picks[k], start + k, total, pool);
+    if (!$('auto').checked) skipping = false; // Skip covers one winner when Auto is off, the rest when it's on
+    if (k < picks.length - 1) { if (!$('auto').checked) $('skip').hidden = true; await gate(); }
+  }
+  $('skip').hidden = true; skipping = false;
+  lock(false); refresh();
+  if (picks.length > 1) { if ($('auto').checked) finale(); else showAll = true; }
+  nextBtn();
+}
+
+function pick() {
+  const { list } = filter(); if (!list.length) return;
+  winners = []; dropped = []; $('list').replaceChildren(); $('results').hidden = true;
+  const picks = draw(list, want());
+  return run(picks, 0, picks.length, list);
+}
+
+function replace(i) {
+  if (busy) return;
+  const out = [...dropped, winners[i].c], byId = data.mode === 'bgmi';
+  const pool = filter().list.filter(c => !out.some(o => o.authorId === c.authorId || (byId && o.bgmi === c.bgmi)) &&
+    !winners.some(w => w.c.authorId === c.authorId || (byId && w.c.bgmi === c.bgmi)));
+  if (!pool.length) { say('Nobody is left in the draw to replace this winner.', true); $('msg').scrollIntoView({ block: 'center' }); return; }
+  dropped = out;
+  return run(draw(pool, 1), i, winners.length, pool);
+}
+
+async function copy(text, btn) {
+  const was = btn.dataset.t ||= btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; } catch { btn.textContent = 'Couldn’t copy'; }
+  setTimeout(() => btn.textContent = was, 1500);
+}
+
+/* ---------- Events ---------- */
+
+$('login').addEventListener('submit', e => { e.preventDefault(); if ($('pass').value) signIn($('pass').value); });
+$('form').addEventListener('submit', e => { e.preventDefault(); if (busy) return; if (data.open) stop(); else if (data.comments.length) pick(); else start(); });
+$('again').onclick = () => { if (!busy && confirm('Start a new giveaway? This removes the ' + num(data.comments.length) + ' entries from the last one.')) start(); };
+$('next').onclick = () => { if (go) go(); else if (showAll && !busy) { showAll = false; finale(); nextBtn(); } };
+$('auto').checked = store.get('auto') !== '0';
+$('auto').addEventListener('change', () => { store.set('auto', $('auto').checked ? '1' : '0'); if ($('auto').checked && go) go(); nextBtn(); });
+nextBtn();
+$('skip').onclick = () => { skipping = true; $('skip').hidden = true; wake?.(); };
+$('copy').onclick = () => copy(winners.map((w, i) => (i + 1) + '. ' + w.c.name + (w.showId ? ' | BGMI ID ' + w.c.bgmi : '') + ' | ' + w.c.text.replace(/\s+/g, ' ')).join('\n'), $('copy'));
+const setCount = n => { $('count').value = n; $('count').value = want(); store.set('count', want()); refresh(); };
+$('less').onclick = () => setCount(want() - 1);
+$('more').onclick = () => setCount(want() + 1);
+$('count').addEventListener('input', () => refresh());
+$('count').addEventListener('change', () => setCount(want()));
+for (const id of ['subs']) {
+  const v = store.get(id); if (v) $(id).checked = v === '1';
+  $(id).addEventListener('change', () => { store.set(id, $(id).checked ? '1' : '0'); drawn = -1; refresh(); });
+}
+if (store.get('mode') === 'bgmi') $('byId').checked = true;
+if (store.get('word')) $('word').value = store.get('word');
+for (const id of ['byWord', 'byId']) $(id).addEventListener('change', () => { store.set('mode', $('byId').checked ? 'bgmi' : 'word'); rules(); });
+$('word').addEventListener('change', () => store.set('word', $('word').value.trim()));
+if (store.get('count')) { $('count').value = store.get('count'); $('count').value = want(); }
+rules();
+try { const p = sessionStorage.getItem('kick.pass'); if (p) signIn(p); } catch {}
+}
+</script>
+</body>
+</html>
