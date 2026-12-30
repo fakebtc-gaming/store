@@ -212,7 +212,7 @@ input:focus { border-color: var(--accent); }
 
     <div class="bar">
       <label class="opt" title="Only one comment per user counts"><input type="checkbox" id="unique" role="switch" checked>Unique subscriber</label>
-      <label class="opt" title="Only comments with a 10-digit BGMI ID, and each ID can win once"><input type="checkbox" id="bgmi" role="switch" checked>Get BGMI ID</label>
+      <label class="opt" title="Only comments with a BGMI ID (8 to 14 digits), and each ID can win once"><input type="checkbox" id="bgmi" role="switch" checked>Get BGMI ID</label>
       <div class="step">
         <label for="count">Winners</label>
         <button type="button" id="less" aria-label="One fewer winner">&minus;</button>
@@ -289,16 +289,18 @@ function videoId(raw) {
   return /^[\w-]{11}$/.test(id || '') ? id : null;
 }
 
-// Exactly 10 digits: 5123456789, or grouped as 5123 456 789. Longer numbers and +91 phone numbers don't count.
+// 8 to 14 digits: 55700871439, or grouped as 5123 456 789. Indian phone numbers written with +91, 91 or 0 don't count.
+// A number written right after "ID" or "UID" is chosen over any other number in the comment.
 function bgmiId(text) {
   const t = text.normalize('NFKC').replace(/\+\s*91[\s-]*\d[\d\s-]*/g, ' ');
-  const solid = t.match(/(?:^|\D)(\d{10})(?!\d)/);
-  if (solid) return solid[1];
-  for (const m of t.match(/\d{3,}(?:[ -]\d{3,})+/g) || []) {
-    const d = m.replace(/\D/g, '');
-    if (d.length === 10) return d;
-  }
-  return null;
+  const find = (re) => [...t.matchAll(re)].map(m => ({ d: m[0].replace(/\D/g, ''),
+    named: /(?:^|[^a-z])(?:bgmi|game|player|u|c)?id(?![a-z])[^\d\n]{0,12}$/i.test(t.slice(0, m.index)) }))
+    .filter(n => n.d.length >= 8 && n.d.length <= 14 && !/^0|^91[6-9]\d{9}$/.test(n.d));
+  const solid = find(/\d+/g);
+  // Without "ID" in front, spaced numbers could be prices or years, so they must look like an ID.
+  const spaced = find(/\d{3,}(?:[ -]\d{3,})+/g).filter(n => n.named || n.d[0] === '5' || n.d.length === 10);
+  const best = solid.find(n => n.named) || spaced.find(n => n.named) || solid[0] || spaced[0];
+  return best ? best.d : null;
 }
 
 // The BGMI rule runs first, so someone who adds their ID in a second comment still gets their one entry.
@@ -515,7 +517,7 @@ async function reveal(c, showId) {
       const t0 = performance.now(), timer = setInterval(() => {
         const set = Math.floor((performance.now() - t0 - 900) / 80);
         digits.forEach((s, i) => { if (i <= set || skipping) { s.textContent = c.bgmi[i]; s.className = 'on'; } else s.textContent = rand(10); });
-        if (skipping || set >= 9 || !id.isConnected) clearInterval(timer);
+        if (skipping || set >= digits.length - 1 || !id.isConnected) clearInterval(timer);
       }, 60);
     }
   }
